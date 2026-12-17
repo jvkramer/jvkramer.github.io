@@ -64,7 +64,10 @@ main{padding-bottom:60px}
 </style>
 <main class="wrap" id="main"><p class="meta" style="margin-top:20px">Loading your meals…</p></main>
 <style>
-.shop li label{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.shop li{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+.shop li label{flex:1;display:flex;gap:12px;align-items:flex-start;padding:10px 4px;cursor:pointer}
+.shop li button{min-height:36px;width:40px;padding:0;flex:none}
+.addx{margin:0 0 14px}.addx input{flex:1 1 180px;width:auto}
 .shop input{width:22px;height:22px;min-height:0;margin-top:2px;flex:none;accent-color:var(--tom)}
 .shop small{display:block;color:var(--mute);font-size:13px}
 .shop .got span{text-decoration:line-through;color:var(--mute)}
@@ -116,8 +119,8 @@ const ready={};let live=false,failed=false,pending=false,armed=null,tt,authState
 const configured=!!firebaseConfig.apiKey&&!/PASTE/.test(firebaseConfig.apiKey);
 
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3800)};
-const blankWeek=()=>({days:usual.map(t=>({meal:null,skip:false,time:t,rej:[]})),done:false,learned:false,checked:{}});
-const getWeek=k=>{if(!weeks[k])return blankWeek();const w=structuredClone(weeks[k]);w.days=(w.days||[]).map((d,i)=>({meal:null,skip:false,time:usual[i],rej:[],...d}));w.checked=w.checked||{};return w};
+const blankWeek=()=>({days:usual.map(t=>({meal:null,skip:false,time:t,rej:[]})),done:false,learned:false,checked:{},extras:[]});
+const getWeek=k=>{if(!weeks[k])return blankWeek();const w=structuredClone(weeks[k]);w.days=(w.days||[]).map((d,i)=>({meal:null,skip:false,time:usual[i],rej:[],...d}));w.checked=w.checked||{};w.extras=Array.isArray(w.extras)?w.extras:[];return w};
 
 const q={};
 function save(path,data){q[path]=(q[path]||Promise.resolve()).then(()=>db.doc(path).set(data)).catch(e=>toast(e?.code==='permission-denied'?'This account is not allowed to change the plan.':'Could not save. Check your connection.'))}
@@ -157,8 +160,8 @@ function shop(w){const map=new Map(),missing=[];
       const e=map.get(k)||{item,u,qn:0,hasQ:false,n:0,from:[]};
       if(qn!=null){e.qn+=qn;e.hasQ=true}else e.n++;
       if(item.length>e.item.length)e.item=item;if(!e.from.includes(m.name))e.from.push(m.name);map.set(k,e)})});
-  const items=[...map.entries()].map(([k,e])=>({k,label:(e.hasQ?`${+e.qn.toFixed(2)}${e.u?' '+e.u:''} `:'')+e.item+(!e.hasQ&&e.n>1?` ×${e.n}`:''),from:e.from})).sort((a,b)=>a.item>b.item?1:-1);
-  items.sort((a,b)=>a.label.replace(/^[\d.,]+\s*\S*\s/,'').localeCompare(b.label.replace(/^[\d.,]+\s*\S*\s/,'')));
+  const items=[...map.entries()].map(([k,e])=>({k,item:e.item,label:(e.hasQ?`${+e.qn.toFixed(2)}${e.u?' '+e.u:''} `:'')+e.item+(!e.hasQ&&e.n>1?` ×${e.n}`:''),from:e.from}));
+  items.sort((a,b)=>a.item.localeCompare(b.item,undefined,{sensitivity:'base'}));
   return{items,missing}}
 
 const mealOptions=(sel,allow)=>`<option value="">Choose a meal…</option>`+Object.values(meals).filter(m=>!m.off||m.id===sel).sort((a,b)=>a.name.localeCompare(b.name)).map(m=>`<option value="${esc(m.id)}"${m.id===sel?' selected':''}>${esc(m.name)}${allow&&!allow.includes(m.time)?' (takes longer)':''}</option>`).join('');
@@ -180,13 +183,17 @@ function vWeek(){
   <section class="usual"><h2>Usual week</h2><p class="meta">How much time you normally have each day. Used for weeks you haven't planned yet.</p>
   <div class="uw">${usual.map((t,i)=>`<div>${DAYS[i]}<button type="button" class="chip t-${t}" data-act="usual" data-i="${i}" aria-label="Usual ${DAYS[i]}: ${TS[t]}">${TS[t]}</button></div>`).join('')}</div></section>`}
 
-function vShop(){const w=getWeek(st.wk),{items,missing}=shop(w);
+function shopRows(w){const{items,missing}=shop(w);
+  const rows=[...items.map(x=>({key:x.k,label:x.label,from:x.from.join(', '),got:!!w.checked[x.k]})),
+    ...w.extras.map((x,i)=>({x:i,label:x.t,from:'Added by hand',got:!!x.done}))];
+  return{rows:[...rows.filter(r=>!r.got),...rows.filter(r=>r.got)],missing}}
+function vShop(){const w=getWeek(st.wk),{rows,missing}=shopRows(w);
   const n=w.days.filter(d=>d.meal&&!d.skip).length;
-  if(!n)return `<p class="note" style="margin-top:18px">Plan some dinners for this week first, then the shopping list appears here.</p>`;
-  const ord=[...items.filter(x=>!w.checked[x.k]),...items.filter(x=>w.checked[x.k])];
-  return `<div class="acts"><button type="button" class="pri" data-act="copy">Copy list</button><button type="button" data-act="untick">Untick all</button></div>
-  ${missing.length?`<p class="note">No ingredients saved yet for ${missing.map(esc).join(', ')}. Add them under Meals and they'll show up here.</p>`:''}
-  <ul class="shop">${ord.map(x=>`<li class="${w.checked[x.k]?'got':''}"><label><input type="checkbox" data-act="tick" data-k="${esc(x.k)}"${w.checked[x.k]?' checked':''}><span>${esc(x.label)}<small>${esc(x.from.join(', '))}</small></span></label></li>`).join('')}</ul>`}
+  const add=`<div class="row addx"><input id="x-new" placeholder="Add something else, e.g. cereal" autocomplete="off" enterkeyhint="done" aria-label="Add an item to the shopping list"><button type="button" class="pri" data-act="addx">Add</button></div>`;
+  return `<div class="acts"><button type="button" data-act="copy">Copy list</button><button type="button" data-act="untick">Untick all</button></div>${add}
+  ${!n?`<p class="note">No dinners planned for this week yet. Their ingredients will show up here.</p>`:''}
+  ${missing.length?`<p class="note">No ingredients saved yet for ${missing.map(esc).join(', ')}.</p>`:''}
+  <ul class="shop">${rows.map(r=>`<li class="${r.got?'got':''}"><label><input type="checkbox" ${r.x!=null?`data-act="tickx" data-i="${r.x}"`:`data-act="tick" data-k="${esc(r.key)}"`}${r.got?' checked':''}><span>${esc(r.label)}<small>${esc(r.from)}</small></span></label>${r.x!=null?`<button type="button" data-act="delx" data-i="${r.x}" aria-label="Remove ${esc(r.label)}">✕</button>`:''}</li>`).join('')}</ul>`}
 
 function form(m){m=m||{name:'',time:'normal',tags:[],gap:10,ing:'',off:false};
   return `<form class="mf" data-id="${esc(m.id||'new')}"><label>Name<input id="f-name" value="${esc(m.name)}" autocomplete="off"></label>
@@ -235,7 +242,7 @@ function arm(id){if(armed===id){armed=null;return true}armed=id;render(true);set
 
 function act(a,ds,el){
   if(a==='prev'||a==='next'){st.wk=add(st.wk,a==='prev'?-7:7);render(true);return}
-  if(a==='copy'){const w=getWeek(st.wk),txt=shop(w).items.filter(x=>!w.checked[x.k]).map(x=>'- '+x.label).join('\n');
+  if(a==='copy'){const w=getWeek(st.wk),txt=shopRows(w).rows.filter(r=>!r.got).map(r=>'- '+r.label).join('\n');
     navigator.clipboard?.writeText(txt).then(()=>toast('Shopping list copied'),()=>toast('Copy was blocked by the browser'));return}
   if(a==='edit'){st.open=ds.id;render(true);return}
   if(a==='newmeal'){st.open='new';render(true);$('#f-name')?.focus();return}
@@ -266,7 +273,10 @@ function act(a,ds,el){
     w.done=true;putWeek(k,w);st.tab='shop';render(true);
     toast(learned.length?`Saved. You like ${learned[0]}${learned.length>1?' and others':''} more often, so noted.`:'Plan saved');return}
   if(a==='tick'){w.checked={...w.checked,[ds.k]:el.checked};putWeek(k,w);render(true);return}
-  if(a==='untick'){w.checked={};putWeek(k,w);render(true);return}
+  if(a==='addx'){const t=$('#x-new').value.trim();if(!t){$('#x-new').focus();return}w.extras=[...w.extras,{t,done:false}];putWeek(k,w);render(true);$('#x-new').focus();return}
+  if(a==='tickx'){w.extras=w.extras.map((x,j)=>j===i?{...x,done:el.checked}:x);putWeek(k,w);render(true);return}
+  if(a==='delx'){w.extras=w.extras.filter((_,j)=>j!==i);putWeek(k,w);render(true);return}
+  if(a==='untick'){w.extras=w.extras.map(x=>({...x,done:false}));w.checked={};putWeek(k,w);render(true);return}
   if(a==='savemeal'){const name=$('#f-name').value.trim();if(!name){toast('Give the meal a name');return}
     const id=st.open!=='new'&&meals[st.open]?st.open:name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)+'-'+Math.random().toString(36).slice(2,6);
     const gap=Math.min(90,Math.max(3,+$('#f-gap').value||10));
@@ -280,8 +290,9 @@ function act(a,ds,el){
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act],[data-tab]');if(!b||/SELECT|INPUT/.test(b.tagName))return;
   if(b.dataset.tab){st.tab=b.dataset.tab;st.open=null;render(true);return}act(b.dataset.act,b.dataset,b)});
-main.addEventListener('change',e=>{const s=e.target;if(s.dataset.act==='pick'||s.dataset.act==='tick')act(s.dataset.act,s.dataset,s)});
+main.addEventListener('change',e=>{const s=e.target;if(/^(pick|tick|tickx)$/.test(s.dataset.act))act(s.dataset.act,s.dataset,s)});
 main.addEventListener('submit',e=>e.preventDefault());
+main.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='x-new'){e.preventDefault();act('addx',{},e.target)}});
 document.addEventListener('focusout',()=>setTimeout(()=>{if(pending&&!main.contains(document.activeElement))render()},0));
 
 const app=configured?initializeApp(firebaseConfig):null,auth=app&&getAuth(app);
