@@ -7,7 +7,7 @@
 // A meal without "ing" keeps whatever ingredients were typed in the app.
 // Removing a meal here does not delete it from the planner: delete it in the Meals tab.
 
-export const LIBRARY_VERSION = 12;
+export const LIBRARY_VERSION = 13;
 
 export const MEALS = [
   {"id": "veggy-lasagne", "name": "Veggy lasagne", "time": "long", "tags": ["pasta"], "ing": "1 bechamel\n1 grated cheese\n2 zucchini\n1 fake minced meat\n1 tomato sauce\n1 lasagna plates\n1 onion\n1 cream"},
@@ -27,7 +27,7 @@ export const MEALS = [
   {"id": "tacos", "name": "Tacos", "time": "quick", "tags": ["mexican", "beans"]},
   {"id": "black-bean-stew", "name": "Black bean stew", "time": "long", "tags": ["beans", "stew"]},
   {"id": "chili-sin-carne", "name": "Chili sin carne", "time": "long", "tags": ["mexican", "beans"]},
-  {"id": "gnocchi", "name": "Gnocchi", "time": "normal", "tags": ["pasta"]},
+  {"id": "gnocchi", "name": "Zucchini gnocchi", "time": "normal", "tags": ["pasta"], "ing": "1 gnocchi\n1 cream\n1 cherry tomatoes\n2 zucchini\n1 spinach\n1 Philadelphia cheese"},
   {"id": "lentil-stew", "name": "Lentil stew", "time": "long", "tags": ["stew"]},
   {"id": "pumpkin-seed-paste", "name": "Pumpkin seed paste", "time": "quick", "tags": ["pasta"]},
   {"id": "spanish-tortilla", "name": "Spanish tortilla with potatoes", "time": "long", "tags": ["potato", "egg"]},
@@ -36,5 +36,6 @@ export const MEALS = [
   {"id": "thai-red-curry", "name": "Thai red curry", "time": "normal", "tags": ["curry"]},
   {"id": "pumpkin-mascarpone-pasta", "name": "Pumpkin mascarpone pasta", "time": "normal", "tags": ["pasta"]},
   {"id": "bread", "name": "Bread", "time": "quick", "tags": [], "ing": "1 bread\n1 butter\n1 cherry tomatoes\n1 Gouda\n1 Emmentaler cheese\n1 potato salad\n1 cucumber\n1 hummus"},
-  {"id": "bacalhau", "name": "Bacalhau", "time": "long", "tags": ["fish"], "gap": 21}
+  {"id": "bacalhau", "name": "Bacalhau", "time": "long", "tags": ["fish"], "gap": 21},
+  {"id": "mushroom-gnocchi", "name": "Mushroom gnocchi", "time": "normal", "tags": ["pasta"], "ing": "1 gnocchi\n1 cream\n1 mushrooms\n1 onion"}
 ];
