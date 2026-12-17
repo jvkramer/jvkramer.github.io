@@ -38,17 +38,21 @@ To let someone new in later, add their address here and click Publish again.
 ## 5. Put it on GitHub Pages
 
 1. On GitHub, create a new repository, for example `dinner`. It can be public: the page holds no family data.
-2. Click **Add file → Upload files** and upload all the files from this folder: `index.html`, `config.js`, `starter-meals.js`, `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, plus `README.md` and `firestore.rules` for reference. Commit.
+2. Click **Add file → Upload files** and upload all the files from this folder: `index.html`, `config.js`, `meals.js`, `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, plus `README.md` and `firestore.rules` for reference. Commit.
 3. Go to **Settings → Pages**. Under "Build and deployment", choose **Deploy from a branch**, then branch `main` and folder `/ (root)`, and save.
 4. After a minute or two the page is live at `https://YOUR-GITHUB-NAME.github.io/dinner/`.
 
 ## 6. First use
 
 1. Open the page and tap **Sign in with Google**.
-2. Tap **Add the 23 starter meals**.
+2. The meals from `meals.js` are added by themselves the first time someone signs in.
 3. Under **Usual week** at the bottom of the Week tab, set your sports days to **Quick**.
 4. In **History**, add what you've eaten in the last week or two.
 5. On a phone, use the browser's **Share → Add to Home Screen** (iPhone) or **⋮ → Add to Home screen** (Android) to get an app icon.
+
+## Changing the meal list
+
+`meals.js` is the meal library. To add a meal or its ingredients, edit that file and raise `LIBRARY_VERSION` by one. The next time someone opens the planner, new meals are added and changed names, times, tags and ingredients are copied into Firebase. Learned gaps, history and plans are kept. Meals can still be added and edited in the Meals tab too, but a change to the same meal in `meals.js` wins.
 
 ## If something doesn't work
 

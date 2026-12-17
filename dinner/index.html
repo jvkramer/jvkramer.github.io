@@ -91,7 +91,7 @@ import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase
 import {getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signInWithRedirect,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {initializeFirestore,getFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,onSnapshot,setDoc,deleteDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {firebaseConfig} from "./config.js";
-import {STARTER} from "./starter-meals.js";
+import {LIBRARY_VERSION,MEALS} from "./meals.js";
 {
 const $=s=>document.querySelector(s),main=$('#main');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -164,7 +164,7 @@ function shop(w){const map=new Map(),missing=[];
 const mealOptions=(sel,allow)=>`<option value="">Choose a meal…</option>`+Object.values(meals).filter(m=>!m.off||m.id===sel).sort((a,b)=>a.name.localeCompare(b.name)).map(m=>`<option value="${esc(m.id)}"${m.id===sel?' selected':''}>${esc(m.name)}${allow&&!allow.includes(m.time)?' (takes longer)':''}</option>`).join('');
 
 function vWeek(){
-  if(!Object.keys(meals).length)return `<div class="note" style="margin-top:18px"><p style="margin-top:0">No meals yet. Add the ${STARTER.length} meals we started with, or add your own under <b>Meals</b>.</p>${live?`<button type="button" class="pri" data-act="starter">Add the ${STARTER.length} starter meals</button>`:''}</div>`;
+  if(!Object.keys(meals).length)return `<p class="note" style="margin-top:18px">${live?'No meals yet. Add them in meals.js on GitHub, or under <b>Meals</b>.':'Loading your meals…'}</p>`;
   const k=st.wk,w=getWeek(k),t0=dn(today());
   return `<div class="acts"><button type="button" class="pri" data-act="suggest">Suggest dinners</button><button type="button" data-act="done">Done – shopping list</button><button type="button" data-act="clear">Clear week</button></div>
   <p class="meta legend">Tap the time on a day to change it. Quick nights get quick meals only; relaxed nights can take the long ones.</p>
@@ -244,7 +244,6 @@ function act(a,ds,el){
   if(a==='signout'){signOut(auth);return}
   if(!live){toast('Still loading your data, one moment…');return}
   const k=st.wk,w=getWeek(k),i=+ds.i,d=w.days[i];
-  if(a==='starter'){if(Object.keys(meals).length)return;STARTER.forEach(m=>putMeal({...m,ing:'',off:false,gap:10}));render(true);toast('Meals added');return}
   if(a==='suggest'){let n=0;w.days.forEach((x,j)=>{if(!x.skip&&!x.meal){x.meal=rank(k,w,j)[0]?.id||null;if(x.meal)n++}});
     putWeek(k,w);render(true);toast(n?`Suggested ${n} dinner${n>1?'s':''}`:'Every day already has a plan');return}
   if(a==='swap'){const cur=d.meal;
@@ -257,7 +256,7 @@ function act(a,ds,el){
   if(a==='time'){d.time=NEXT[d.time];const m=d.meal&&meals[d.meal];
     if(m&&!ALLOW[d.time].includes(m.time))d.meal=rank(k,w,i)[0]?.id||null;
     putWeek(k,w);render(true);return}
-  if(a==='usual'){usual=usual.map((t,j)=>j===i?NEXT[t]:t);save('settings/main',{usual});render(true);return}
+  if(a==='usual'){usual=usual.map((t,j)=>j===i?NEXT[t]:t);save('settings/main',{usual,lib:libVersion});render(true);return}
   if(a==='clear'){if(!arm('clear')){el.textContent='Tap again to clear';return}putWeek(k,{...blankWeek()});render(true);return}
   if(a==='done'){if(!w.days.some(x=>x.meal&&!x.skip)){toast('Plan at least one dinner first');return}
     const learned=[];
@@ -293,15 +292,26 @@ const wrap=s=>({id:s.id,exists:s.exists(),data:()=>s.data(),metadata:s.metadata}
 db={collection:c=>({onSnapshot:(n,e)=>onSnapshot(collection(fs,c),M,s=>n({docs:s.docs.map(wrap),metadata:s.metadata}),e)}),
   doc:p=>{const r=doc(fs,p);return{onSnapshot:(n,e)=>onSnapshot(r,M,s=>n(wrap(s)),e),set:d=>setDoc(r,d),delete:()=>deleteDoc(r)}}};
 
+/* meals.js on GitHub is the meal library: when its version goes up, new meals are added and changed
+   names, times, tags and ingredients are copied in. Learned gaps and "in rotation" stay as they are. */
+let libVersion=0;
+function syncLibrary(){
+  if(!(LIBRARY_VERSION>libVersion))return;
+  let added=0,changed=0;const f=m=>JSON.stringify([m.name,m.time,m.tags||[],m.ing||'']);
+  MEALS.forEach(x=>{const cur=meals[x.id],next={gap:10,off:false,ing:'',...cur,...x,id:x.id};
+    if(!cur){added++;putMeal(next)}else if(f(cur)!==f(next)){changed++;putMeal(next)}});
+  libVersion=LIBRARY_VERSION;save('settings/main',{usual,lib:libVersion});
+  if(added||changed)toast(`Meal list updated from GitHub: ${added} new, ${changed} changed`);
+}
 function reset(){unsubs.forEach(u=>u());unsubs=[];meals={};weeks={};manual=[];live=false;failed=false;for(const k in ready)delete ready[k]}
 function connect(){
   const timer=setTimeout(()=>{if(!live&&!failed)$('#sync').textContent='Can’t reach saved data yet'},10000);
   const err=e=>{clearTimeout(timer);if(e?.code==='permission-denied'){failed=true;render(true)}else $('#sync').textContent='Not syncing'};
-  const got=(n,s)=>{if(!s.metadata.fromCache)ready[n]=true;if(!live&&ready.meals&&ready.weeks&&ready.set&&ready.hist){live=true;clearTimeout(timer)}render()};
+  const got=(n,s)=>{if(!s.metadata.fromCache)ready[n]=true;if(!live&&ready.meals&&ready.weeks&&ready.set&&ready.hist){live=true;clearTimeout(timer);syncLibrary()}render()};
   unsubs=[
     db.collection('meals').onSnapshot(s=>{const m={};s.docs.forEach(x=>m[x.id]={...x.data(),id:x.id});meals=m;got('meals',s)},err),
     db.collection('weeks').onSnapshot(s=>{const m={};s.docs.forEach(x=>m[x.id]=x.data());weeks=m;got('weeks',s)},err),
-    db.doc('settings/main').onSnapshot(s=>{const u=s.exists&&s.data().usual;if(Array.isArray(u)&&u.length===7)usual=[...u];got('set',s)},err),
+    db.doc('settings/main').onSnapshot(s=>{const u=s.exists&&s.data().usual;if(Array.isArray(u)&&u.length===7)usual=[...u];libVersion=s.exists&&+s.data().lib||0;got('set',s)},err),
     db.doc('history/manual').onSnapshot(s=>{manual=s.exists?[...(s.data().entries||[])]:[];got('hist',s)},err)];
 }
 try{const t=localStorage.getItem('dinner-tab');if(t)st.tab=t}catch{}

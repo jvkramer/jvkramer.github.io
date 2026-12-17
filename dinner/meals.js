@@ -1,6 +1,15 @@
-// The meals offered by the "Add the starter meals" button when the planner is empty.
-// time: quick, normal or long. Tags keep similar meals off neighbouring days.
-export const STARTER = [
+// The family's meal library. The planner copies it into Firebase whenever LIBRARY_VERSION goes up,
+// so after any change here, raise LIBRARY_VERSION by one.
+//
+// Each meal: id (never change it once used), name, time ("quick", "normal" or "long"),
+// tags (similar meals don't land on neighbouring days) and, optionally,
+// ing: the ingredients, one per line, e.g. "400 g spinach\n2 onions".
+// A meal without "ing" keeps whatever ingredients were typed in the app.
+// Removing a meal here does not delete it from the planner: delete it in the Meals tab.
+
+export const LIBRARY_VERSION = 2;
+
+export const MEALS = [
   {"id": "veggy-lasagne", "name": "Veggy lasagne", "time": "long", "tags": ["pasta"]},
   {"id": "emergency-tortellini", "name": "Emergency tortellini", "time": "quick", "tags": ["pasta"]},
   {"id": "qorn-curry", "name": "Qorn curry", "time": "quick", "tags": ["qorn", "curry"]},
@@ -23,5 +32,8 @@ export const STARTER = [
   {"id": "pumpkin-seed-paste", "name": "Pumpkin seed paste", "time": "quick", "tags": ["pasta"]},
   {"id": "spanish-tortilla", "name": "Spanish tortilla with potatoes", "time": "long", "tags": ["potato", "egg"]},
   {"id": "salmon-pasta", "name": "Salmon pasta", "time": "quick", "tags": ["pasta", "fish"]},
-  {"id": "chickpea-curry", "name": "Chickpea curry", "time": "normal", "tags": ["curry"]}
+  {"id": "chickpea-curry", "name": "Chickpea curry", "time": "normal", "tags": ["curry"]},
+  {"id": "thai-red-curry", "name": "Thai red curry", "time": "normal", "tags": ["curry"]},
+  {"id": "pumpkin-mascarpone-pasta", "name": "Pumpkin mascarpone pasta", "time": "normal", "tags": ["pasta"]},
+  {"id": "bread", "name": "Bread", "time": "quick", "tags": []}
 ];
