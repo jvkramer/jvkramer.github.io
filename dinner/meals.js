@@ -7,7 +7,7 @@
 // A meal without "ing" keeps whatever ingredients were typed in the app.
 // Removing a meal here does not delete it from the planner: delete it in the Meals tab.
 
-export const LIBRARY_VERSION = 11;
+export const LIBRARY_VERSION = 12;
 
 export const MEALS = [
   {"id": "veggy-lasagne", "name": "Veggy lasagne", "time": "long", "tags": ["pasta"], "ing": "1 bechamel\n1 grated cheese\n2 zucchini\n1 fake minced meat\n1 tomato sauce\n1 lasagna plates\n1 onion\n1 cream"},
@@ -21,7 +21,7 @@ export const MEALS = [
   {"id": "veggy-bolognese", "name": "Veggy bolognese", "time": "normal", "tags": ["pasta"]},
   {"id": "palak-paneer", "name": "Palak paneer", "time": "normal", "tags": ["curry"]},
   {"id": "halloumi-fritters", "name": "Halloumi fritters", "time": "long", "tags": ["halloumi"]},
-  {"id": "broccoli-pie", "name": "Broccoli pie", "time": "long", "tags": ["oven"], "ing": "6 eggs\n1 cream\n1 grated cheese\n2 pie dough\n1 broccoli\n1 onion"},
+  {"id": "broccoli-pie", "name": "Broccoli pie", "time": "long", "tags": ["oven"], "ing": "8 eggs\n1 cream\n1 grated cheese\n2 pie dough\n1 broccoli\n2 onions"},
   {"id": "asian-salad", "name": "Asian salad", "time": "normal", "tags": ["salad"]},
   {"id": "mango-curry", "name": "Mango curry", "time": "normal", "tags": ["curry"]},
   {"id": "tacos", "name": "Tacos", "time": "quick", "tags": ["mexican", "beans"]},
