@@ -298,7 +298,7 @@ let libVersion=0;
 function syncLibrary(){
   if(!(LIBRARY_VERSION>libVersion))return;
   let added=0,changed=0;const f=m=>JSON.stringify([m.name,m.time,m.tags||[],m.ing||'']);
-  MEALS.forEach(x=>{const cur=meals[x.id],next={gap:10,off:false,ing:'',...cur,...x,id:x.id};
+  MEALS.forEach(x=>{const cur=meals[x.id],next={gap:10,off:false,ing:'',...cur,...x,id:x.id};if(cur?.gap)next.gap=cur.gap;
     if(!cur){added++;putMeal(next)}else if(f(cur)!==f(next)){changed++;putMeal(next)}});
   libVersion=LIBRARY_VERSION;save('settings/main',{usual,lib:libVersion});
   if(added||changed)toast(`Meal list updated from GitHub: ${added} new, ${changed} changed`);
