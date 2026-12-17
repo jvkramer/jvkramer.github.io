@@ -7,11 +7,11 @@
 // A meal without "ing" keeps whatever ingredients were typed in the app.
 // Removing a meal here does not delete it from the planner: delete it in the Meals tab.
 
-export const LIBRARY_VERSION = 6;
+export const LIBRARY_VERSION = 7;
 
 export const MEALS = [
   {"id": "veggy-lasagne", "name": "Veggy lasagne", "time": "long", "tags": ["pasta"]},
-  {"id": "emergency-tortellini", "name": "Emergency tortellini", "time": "quick", "tags": ["pasta"]},
+  {"id": "emergency-tortellini", "name": "Emergency tortellini", "time": "quick", "tags": ["pasta"], "ing": "1 veggie tortellini\n1 meat tortellini\n1 cream\n1 tomato sauce\n1 onion"},
   {"id": "qorn-curry", "name": "Qorn curry", "time": "quick", "tags": ["qorn", "curry"]},
   {"id": "red-tagliatelle", "name": "Red tagliatelle", "time": "normal", "tags": ["pasta"]},
   {"id": "green-tagliatelle", "name": "Green tagliatelle", "time": "normal", "tags": ["pasta"]},
