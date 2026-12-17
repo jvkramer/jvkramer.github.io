@@ -7,7 +7,7 @@
 // A meal without "ing" keeps whatever ingredients were typed in the app.
 // Removing a meal here does not delete it from the planner: delete it in the Meals tab.
 
-export const LIBRARY_VERSION = 13;
+export const LIBRARY_VERSION = 14;
 
 export const MEALS = [
   {"id": "veggy-lasagne", "name": "Veggy lasagne", "time": "long", "tags": ["pasta"], "ing": "1 bechamel\n1 grated cheese\n2 zucchini\n1 fake minced meat\n1 tomato sauce\n1 lasagna plates\n1 onion\n1 cream"},
@@ -34,7 +34,7 @@ export const MEALS = [
   {"id": "salmon-pasta", "name": "Salmon pasta", "time": "quick", "tags": ["pasta", "fish"], "ing": "1 salmon\n1 cream\n1 garlic\n1 fusilli"},
   {"id": "chickpea-curry", "name": "Chickpea curry", "time": "normal", "tags": ["curry"]},
   {"id": "thai-red-curry", "name": "Thai red curry", "time": "normal", "tags": ["curry"]},
-  {"id": "pumpkin-mascarpone-pasta", "name": "Pumpkin mascarpone pasta", "time": "normal", "tags": ["pasta"]},
+  {"id": "pumpkin-mascarpone-pasta", "name": "Pumpkin mascarpone pasta", "time": "normal", "tags": ["pasta"], "ing": "2 large Hokkaido pumpkins\n2 mascarpone\n1 fusilli"},
   {"id": "bread", "name": "Bread", "time": "quick", "tags": [], "ing": "1 bread\n1 butter\n1 cherry tomatoes\n1 Gouda\n1 Emmentaler cheese\n1 potato salad\n1 cucumber\n1 hummus"},
   {"id": "bacalhau", "name": "Bacalhau", "time": "long", "tags": ["fish"], "gap": 21},
   {"id": "mushroom-gnocchi", "name": "Mushroom gnocchi", "time": "normal", "tags": ["pasta"], "ing": "1 gnocchi\n1 cream\n1 mushrooms\n1 onion"}
