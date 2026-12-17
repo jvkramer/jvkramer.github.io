@@ -1,10 +1,10 @@
-// Paste the firebaseConfig values from your Firebase project here (README.md, step 2).
+// Firebase settings for the dinner planner (README.md, step 2).
 // These values are not secret: the security rules in Firebase decide who can read and change the plan.
 export const firebaseConfig = {
-  apiKey: "PASTE_API_KEY",
-  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
-  projectId: "PASTE_PROJECT_ID",
-  storageBucket: "PASTE_PROJECT_ID.appspot.com",
-  messagingSenderId: "PASTE_SENDER_ID",
-  appId: "PASTE_APP_ID"
+  apiKey: "AIzaSyDjiwsxA_EVPamI5Xcdccv7tfMmm50hnyk",
+  authDomain: "dinner-plan-3e63c.firebaseapp.com",
+  projectId: "dinner-plan-3e63c",
+  storageBucket: "dinner-plan-3e63c.firebasestorage.app",
+  messagingSenderId: "604141785365",
+  appId: "1:604141785365:web:2fccca97eeedb30b8dd91c"
 };
