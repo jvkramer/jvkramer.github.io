@@ -7,7 +7,7 @@
 // A meal without "ing" keeps whatever ingredients were typed in the app.
 // Removing a meal here does not delete it from the planner: delete it in the Meals tab.
 
-export const LIBRARY_VERSION = 7;
+export const LIBRARY_VERSION = 8;
 
 export const MEALS = [
   {"id": "veggy-lasagne", "name": "Veggy lasagne", "time": "long", "tags": ["pasta"]},
@@ -16,7 +16,7 @@ export const MEALS = [
   {"id": "red-tagliatelle", "name": "Red tagliatelle", "time": "normal", "tags": ["pasta"]},
   {"id": "green-tagliatelle", "name": "Green tagliatelle", "time": "normal", "tags": ["pasta"]},
   {"id": "qorn-onion-spaetzle", "name": "Qorn with onion sauce and Spätzle", "time": "normal", "tags": ["qorn"]},
-  {"id": "veggy-meatballs", "name": "Veggy meatballs", "time": "long", "tags": []},
+  {"id": "veggy-meatballs", "name": "Veggy meatballs", "time": "long", "tags": [], "ing": "1 veggie meatballs\n1 potatoes\n1 cream\n1 milk\n1 broccoli"},
   {"id": "halloumi-pasta", "name": "Halloumi pasta", "time": "quick", "tags": ["pasta", "halloumi"], "ing": "1 cherry tomatoes\n1 cream\n1 spaghetti\n2 halloumi"},
   {"id": "veggy-bolognese", "name": "Veggy bolognese", "time": "normal", "tags": ["pasta"]},
   {"id": "palak-paneer", "name": "Palak paneer", "time": "normal", "tags": ["curry"]},
