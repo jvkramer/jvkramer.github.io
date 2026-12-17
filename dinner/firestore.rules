@@ -9,7 +9,9 @@ service cloud.firestore {
         && request.auth.token.email_verified == true
         && request.auth.token.email.lower() in [
           'kramer.johnv@gmail.com',
-          'mafs.ac@gmail.com'
+          'kramer.johnv@googlemail.com',
+          'mafs.ac@gmail.com',
+          'mafs.ac@googlemail.com'
         ];
     }
 
