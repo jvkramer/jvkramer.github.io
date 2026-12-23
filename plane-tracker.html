@@ -1,969 +1,334 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Overhead Plane Tracker</title>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
-    <style>
-        * { box-sizing: border-box; }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            margin: 0;
-            padding: 20px;
-            background: #1a1a2e;
-            color: #eee;
-            min-height: 100vh;
-        }
-        h1 {
-            margin: 0 0 15px 0;
-            color: #00d4ff;
-            font-size: 1.4em;
-        }
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-        .controls {
-            background: #16213e;
-            padding: 12px 15px;
-            border-radius: 8px;
-            margin-bottom: 15px;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            align-items: flex-end;
-        }
-        .control-group {
-            display: flex;
-            flex-direction: column;
-            gap: 3px;
-        }
-        label {
-            font-size: 0.7em;
-            color: #aaa;
-        }
-        input[type="number"], input[type="text"] {
-            padding: 5px 8px;
-            border: 1px solid #333;
-            border-radius: 4px;
-            background: #0f0f23;
-            color: #fff;
-            font-size: 0.85em;
-            width: 100px;
-        }
-        input:focus {
-            outline: none;
-            border-color: #00d4ff;
-        }
-        button {
-            padding: 6px 12px;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 0.8em;
-            transition: all 0.2s;
-        }
-        .btn-primary {
-            background: #00d4ff;
-            color: #000;
-        }
-        .btn-primary:hover {
-            background: #00a8cc;
-        }
-        .btn-secondary {
-            background: #333;
-            color: #fff;
-        }
-        .btn-secondary:hover {
-            background: #444;
-        }
-        .btn-danger {
-            background: #ff4757;
-            color: #fff;
-        }
-        .btn-danger:hover {
-            background: #ff3344;
-        }
-        #map {
-            height: 150px;
-            border-radius: 8px;
-        }
-        .status {
-            background: #16213e;
-            padding: 8px 12px;
-            border-radius: 6px;
-            margin-bottom: 12px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 8px;
-            font-size: 0.8em;
-        }
-        .status-text {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .status-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: #666;
-        }
-        .status-dot.active {
-            background: #00ff88;
-            animation: pulse 2s infinite;
-        }
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.5; }
-        }
-        .planes-container {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: 10px;
-            margin-bottom: 15px;
-        }
-        .plane-card {
-            background: #16213e;
-            border-radius: 8px;
-            padding: 12px;
-            border-left: 3px solid #00d4ff;
-        }
-        .plane-card.closest {
-            border-left-color: #00ff88;
-            box-shadow: 0 0 15px rgba(0, 255, 136, 0.2);
-        }
-        .plane-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            margin-bottom: 8px;
-        }
-        .callsign {
-            font-size: 1.1em;
-            font-weight: bold;
-            color: #00d4ff;
-            font-family: monospace;
-        }
-        .route {
-            font-size: 0.95em;
-            color: #fff;
-            margin-top: 2px;
-        }
-        .route-arrow {
-            color: #00d4ff;
-            margin: 0 4px;
-        }
-        .distance {
-            background: #0f0f23;
-            padding: 3px 6px;
-            border-radius: 4px;
-            font-size: 0.75em;
-        }
-        .no-planes {
-            text-align: center;
-            padding: 25px;
-            color: #666;
-            font-size: 0.95em;
-        }
-        .error {
-            background: #ff475720;
-            border: 1px solid #ff4757;
-            padding: 10px;
-            border-radius: 6px;
-            margin-bottom: 12px;
-            font-size: 0.8em;
-        }
-        .closest-label {
-            background: #00ff88;
-            color: #000;
-            padding: 1px 5px;
-            border-radius: 3px;
-            font-size: 0.6em;
-            font-weight: bold;
-        }
-        .departures-section {
-            margin-top: 15px;
-        }
-        .departures-section h2 {
-            font-size: 1em;
-            color: #00d4ff;
-            margin: 0 0 10px 0;
-        }
-        .departures-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.75em;
-        }
-        .departures-table th {
-            text-align: left;
-            color: #888;
-            font-weight: normal;
-            padding: 6px 8px;
-            border-bottom: 1px solid #333;
-        }
-        .departures-table td {
-            padding: 6px 8px;
-            border-bottom: 1px solid #222;
-        }
-        .departures-table tr:hover {
-            background: #1a2744;
-        }
-        .dep-time {
-            color: #00ff88;
-            font-family: monospace;
-        }
-        .dep-flight {
-            font-family: monospace;
-            color: #00d4ff;
-        }
-        .dep-dest {
-            color: #fff;
-        }
-        .dep-status {
-            font-size: 0.85em;
-        }
-        .dep-status.departed {
-            color: #00ff88;
-        }
-        .dep-status.scheduled {
-            color: #888;
-        }
-        footer {
-            margin-top: 20px;
-            text-align: center;
-            color: #666;
-            font-size: 0.7em;
-        }
-        footer a {
-            color: #00d4ff;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planes over Lavadores</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; padding: 20px; background: #1a1a2e; color: #eee; font: 16px/1.4 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+main { max-width: 900px; margin: 0 auto; }
+h1 { margin: 0; font-size: 1.4em; color: #00d4ff; }
+h2 { margin: 26px 0 10px; font-size: 1em; color: #00d4ff; }
+#status { margin: 4px 0 16px; color: #aab; font-size: .85em; }
+#status.bad { color: #ff8c96; }
+#runway { margin: 0 0 14px; padding: 10px 14px; border-radius: 8px; background: #16213e; font-size: .9em; }
+.card { background: #16213e; border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; border-left: 4px solid #00d4ff; }
+.card.first { border-left-color: #00ff88; padding: 20px; }
+.top { display: flex; justify-content: space-between; gap: 14px; align-items: baseline; }
+.from { font-size: 1.2em; font-weight: 600; }
+.first .from { font-size: 1.9em; line-height: 1.15; }
+.when { color: #00ff88; font-weight: 600; white-space: nowrap; }
+.sub { color: #bbc; font-size: .9em; margin-top: 4px; }
+.facts { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 10px; font-size: .9em; }
+.facts span { color: #99a; }
+.muted { color: #99a; }
+#map { height: 340px; border-radius: 10px; margin-top: 20px; background: #0f0f23; }
+.plane { color: #00d4ff; font-size: 24px; line-height: 24px; text-align: center; }
+.plane.dep { color: #ffb454; }
+.plane.other { color: #778; font-size: 18px; }
+table { width: 100%; border-collapse: collapse; font-size: .88em; }
+th { text-align: left; font-weight: normal; color: #99a; }
+th, td { padding: 6px 8px 6px 0; border-bottom: 1px solid #2a2f4a; }
+a { color: #00d4ff; }
+footer { margin: 26px 0 10px; color: #99a; font-size: .78em; }
+</style>
 </head>
 <body>
-    <div class="container">
-        <h1>Overhead Plane Tracker</h1>
-
-        <div class="controls">
-            <div class="control-group">
-                <label for="latitude">Latitude</label>
-                <input type="number" id="latitude" step="0.0001" value="38.7756" placeholder="38.7756">
-            </div>
-            <div class="control-group">
-                <label for="longitude">Longitude</label>
-                <input type="number" id="longitude" step="0.0001" value="-9.1354" placeholder="-9.1354">
-            </div>
-            <div class="control-group">
-                <label for="radius">Radius (km)</label>
-                <input type="number" id="radius" value="10" min="1" max="100">
-            </div>
-            <div class="control-group">
-                <label for="interval">Update interval (sec)</label>
-                <input type="number" id="interval" value="10" min="5" max="120">
-            </div>
-            <button class="btn-secondary" onclick="useMyLocation()">Use My Location</button>
-            <button class="btn-primary" id="startBtn" onclick="startTracking()">Start Tracking</button>
-            <button class="btn-danger" id="stopBtn" onclick="stopTracking()" style="display:none;">Stop</button>
-        </div>
-
-        <div id="error" class="error" style="display:none;"></div>
-
-        <div class="status">
-            <div class="status-text">
-                <div class="status-dot" id="statusDot"></div>
-                <span id="statusText">Not tracking</span>
-            </div>
-            <div id="lastUpdate"></div>
-        </div>
-
-        <div id="planesContainer" class="planes-container">
-            <div class="no-planes">Enter your coordinates and click "Start Tracking" to find planes overhead.</div>
-        </div>
-
-        <div id="map"></div>
-
-        <div class="departures-section">
-            <h2>Recent Departures from Lisbon (LIS)</h2>
-            <table class="departures-table">
-                <thead>
-                    <tr>
-                        <th>Time</th>
-                        <th>Flight</th>
-                        <th>Destination</th>
-                        <th>Airline</th>
-                    </tr>
-                </thead>
-                <tbody id="departuresBody">
-                    <tr><td colspan="4" style="color: #666; text-align: center;">Loading departures...</td></tr>
-                </tbody>
-            </table>
-        </div>
-
-        <footer>
-            Aircraft data from <a href="https://opensky-network.org" target="_blank">OpenSky Network</a> |
-            Departures from <a href="https://www.lisbonairport.pt/en/lis/flights-destinations/find-flights/real-time-departures" target="_blank">Lisbon Airport (LIS)</a>
-        </footer>
-    </div>
-
-    <script>
-        let map;
-        let trackingInterval = null;
-        let markers = [];
-        let myLocationMarker = null;
-        let searchCircle = null;
-        const routeCache = new Map(); // Cache routes to avoid repeated API calls
-        let departureData = new Map(); // Cache departure info from airport
-        let recentDepartures = []; // Store recent departures for display
-        let lastDepartureRefresh = 0;
-
-        // Airline ICAO to IATA code mapping (for matching callsigns to flight numbers)
-        const airlineIcaoToIata = {
-            'TAP': 'TP',   // TAP Air Portugal
-            'RYR': 'FR',   // Ryanair
-            'EZY': 'U2',   // easyJet
-            'VLG': 'VY',   // Vueling
-            'IBE': 'IB',   // Iberia
-            'UAE': 'EK',   // Emirates
-            'BAW': 'BA',   // British Airways
-            'AFR': 'AF',   // Air France
-            'DLH': 'LH',   // Lufthansa
-            'KLM': 'KL',   // KLM
-            'AZA': 'AZ',   // ITA Airways
-            'SAS': 'SK',   // SAS
-            'THY': 'TK',   // Turkish Airlines
-            'SWR': 'LX',   // Swiss
-            'AUA': 'OS',   // Austrian
-            'BEL': 'SN',   // Brussels Airlines
-            'EZS': 'DS',   // easyJet Switzerland
-            'NAX': 'DY',   // Norwegian
-            'TVS': 'TP',   // Smartwings
-            'TRA': 'HV',   // Transavia
-            'WZZ': 'W6',   // Wizz Air
-            'AAL': 'AA',   // American Airlines
-            'UAL': 'UA',   // United
-            'DAL': 'DL',   // Delta
-            'QTR': 'QR',   // Qatar Airways
-            'ETD': 'EY',   // Etihad
-            'SAA': 'SA',   // South African
-            'RAM': 'AT',   // Royal Air Maroc
-            'NOS': 'YW',   // Portugalia (TAP Express)
-        };
-
-        // Convert ICAO callsign to IATA flight number
-        function callsignToFlightNumber(callsign) {
-            if (!callsign || callsign.length < 4) return null;
-            const airlineCode = callsign.substring(0, 3);
-            const flightNum = callsign.substring(3);
-            const iataCode = airlineIcaoToIata[airlineCode];
-            if (iataCode) {
-                return iataCode + flightNum;
-            }
-            // Try without conversion (some airlines use same code)
-            return callsign;
-        }
-
-        // Format unix timestamp to HH:MM
-        function formatTime(timestamp) {
-            if (!timestamp) return '--:--';
-            const date = new Date(timestamp * 1000);
-            return date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-        }
-
-        // Get current time as HH:MM string
-        function getCurrentTimeString() {
-            const now = new Date();
-            return now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-        }
-
-        // Parse time string to minutes since midnight
-        function timeToMinutes(timeStr) {
-            if (!timeStr) return 0;
-            const [hours, minutes] = timeStr.split(':').map(Number);
-            return hours * 60 + minutes;
-        }
-
-        // Render departures table - filtered to show around current time
-        function renderDepartures() {
-            const tbody = document.getElementById('departuresBody');
-            if (recentDepartures.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="4" style="color: #666; text-align: center;">No departures loaded</td></tr>';
-                return;
-            }
-
-            // Get current time in minutes
-            const now = new Date();
-            const currentMinutes = now.getHours() * 60 + now.getMinutes();
-
-            // Filter to show departures from 30 min ago to 2 hours ahead
-            const filtered = recentDepartures.filter(dep => {
-                const depMinutes = timeToMinutes(dep.time);
-                return depMinutes >= currentMinutes - 30 && depMinutes <= currentMinutes + 120;
-            });
-
-            // If no departures in range, show the next upcoming ones
-            const toShow = filtered.length > 0 ? filtered : recentDepartures.filter(dep => {
-                const depMinutes = timeToMinutes(dep.time);
-                return depMinutes >= currentMinutes;
-            });
-
-            if (toShow.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="4" style="color: #666; text-align: center;">No upcoming departures</td></tr>';
-                return;
-            }
-
-            tbody.innerHTML = toShow.slice(0, 10).map(dep => {
-                const depMinutes = timeToMinutes(dep.time);
-                const isPast = depMinutes < currentMinutes;
-                return `
-                    <tr style="${isPast ? 'opacity: 0.5;' : ''}">
-                        <td class="dep-time">${dep.time}</td>
-                        <td class="dep-flight">${dep.flightNumber}</td>
-                        <td class="dep-dest">${dep.destCity}</td>
-                        <td class="dep-status scheduled">${dep.airline || ''}</td>
-                    </tr>
-                `;
-            }).join('');
-        }
-
-        // Fetch departures from Lisbon airport CSV
-        async function fetchDepartures() {
-            // Only load once (CSV is static)
-            if (departureData.size > 0) {
-                return;
-            }
-
-            Papa.parse('lisbonairport.csv', {
-                download: true,
-                header: true,
-                complete: function(results) {
-                    departureData.clear();
-                    recentDepartures = [];
-
-                    results.data.forEach(row => {
-                        const time = row['td-time'];
-                        // Flight number is in center-in-same-flight for TAP, td-flight for others
-                        let flightNumber = row['center-in-same-flight'] || row['td-flight'] || '';
-                        flightNumber = flightNumber.trim().replace(/\s+/g, ''); // Remove spaces: "TP 668" -> "TP668"
-                        const destCity = row['td-destination'];
-                        const airline = row['td-airline'];
-
-                        if (time && destCity && flightNumber) {
-                            const depData = {
-                                flightNumber: flightNumber,
-                                time: time,
-                                destCity: destCity,
-                                destCode: '', // CSV doesn't have airport codes
-                                airline: airline,
-                                status: 'Scheduled'
-                            };
-
-                            // Store by flight number (e.g., "TP668")
-                            departureData.set(flightNumber.toUpperCase(), depData);
-
-                            // Also store without numbers prefix for matching (e.g., "TAP668" -> "TP668")
-                            // Convert IATA to ICAO style for matching with OpenSky callsigns
-                            const iataCode = flightNumber.match(/^([A-Z]{2})/)?.[1];
-                            const flightNum = flightNumber.replace(/^[A-Z]+/, '');
-
-                            // Find ICAO code for this IATA code
-                            for (const [icao, iata] of Object.entries(airlineIcaoToIata)) {
-                                if (iata === iataCode) {
-                                    const icaoCallsign = icao + flightNum;
-                                    departureData.set(icaoCallsign.toUpperCase(), depData);
-                                    break;
-                                }
-                            }
-
-                            recentDepartures.push(depData);
-                        }
-                    });
-
-                    console.log(`Loaded ${departureData.size} departures from CSV`);
-                    renderDepartures();
-                },
-                error: function(err) {
-                    console.log('Failed to load departures CSV:', err);
-                }
-            });
-        }
-
-        // Look up flight in departure data
-        function lookupDeparture(callsign) {
-            if (!callsign) return null;
-            const cs = callsign.toUpperCase().trim();
-
-            // Try direct callsign match (e.g., TAP1036)
-            const direct = departureData.get(cs);
-            if (direct) return direct;
-
-            // Try converting ICAO callsign to IATA flight number (e.g., TAP1036 -> TP1036)
-            const flightNum = callsignToFlightNumber(cs);
-            if (flightNum) {
-                const byFlightNum = departureData.get(flightNum.toUpperCase());
-                if (byFlightNum) return byFlightNum;
-            }
-
-            // Try without leading zeros in flight number (e.g., TAP0668 -> TAP668)
-            const trimmedZeros = cs.replace(/^([A-Z]{2,3})0+(\d)/, '$1$2');
-            if (trimmedZeros !== cs) {
-                const result = departureData.get(trimmedZeros);
-                if (result) return result;
-            }
-
-            // Extract just the numeric part and airline code, try variations
-            const match = cs.match(/^([A-Z]{2,3})(\d+)/);
-            if (match) {
-                const [, airlineCode, numPart] = match;
-                // Try with IATA code
-                const iataCode = airlineIcaoToIata[airlineCode];
-                if (iataCode) {
-                    const iataFlight = iataCode + numPart;
-                    const byIata = departureData.get(iataFlight);
-                    if (byIata) return byIata;
-                }
-            }
-
-            return null;
-        }
-
-        // Airport database with city names and coordinates (ICAO codes)
-        const airports = {
-            // Major European airports
-            'EKCH': { city: 'Copenhagen', code: 'CPH', lat: 55.618, lon: 12.656 },
-            'EGLL': { city: 'London', code: 'LHR', lat: 51.470, lon: -0.454 },
-            'EGKK': { city: 'London', code: 'LGW', lat: 51.148, lon: -0.190 },
-            'EGLC': { city: 'London', code: 'LCY', lat: 51.505, lon: 0.055 },
-            'EGSS': { city: 'London', code: 'STN', lat: 51.885, lon: 0.235 },
-            'LFPG': { city: 'Paris', code: 'CDG', lat: 49.010, lon: 2.548 },
-            'LFPO': { city: 'Paris', code: 'ORY', lat: 48.723, lon: 2.379 },
-            'EHAM': { city: 'Amsterdam', code: 'AMS', lat: 52.309, lon: 4.764 },
-            'EDDF': { city: 'Frankfurt', code: 'FRA', lat: 50.033, lon: 8.571 },
-            'EDDM': { city: 'Munich', code: 'MUC', lat: 48.354, lon: 11.786 },
-            'EDDB': { city: 'Berlin', code: 'BER', lat: 52.362, lon: 13.509 },
-            'LEMD': { city: 'Madrid', code: 'MAD', lat: 40.472, lon: -3.561 },
-            'LEBL': { city: 'Barcelona', code: 'BCN', lat: 41.297, lon: 2.078 },
-            'LIRF': { city: 'Rome', code: 'FCO', lat: 41.800, lon: 12.239 },
-            'LIMC': { city: 'Milan', code: 'MXP', lat: 45.630, lon: 8.723 },
-            'LSZH': { city: 'Zurich', code: 'ZRH', lat: 47.458, lon: 8.548 },
-            'LOWW': { city: 'Vienna', code: 'VIE', lat: 48.110, lon: 16.570 },
-            'ENGM': { city: 'Oslo', code: 'OSL', lat: 60.194, lon: 11.100 },
-            'ESSA': { city: 'Stockholm', code: 'ARN', lat: 59.652, lon: 17.919 },
-            'EFHK': { city: 'Helsinki', code: 'HEL', lat: 60.317, lon: 24.963 },
-            'EPWA': { city: 'Warsaw', code: 'WAW', lat: 52.166, lon: 20.967 },
-            'LKPR': { city: 'Prague', code: 'PRG', lat: 50.101, lon: 14.260 },
-            'LHBP': { city: 'Budapest', code: 'BUD', lat: 47.437, lon: 19.261 },
-            'EIDW': { city: 'Dublin', code: 'DUB', lat: 53.421, lon: -6.270 },
-            'EBBR': { city: 'Brussels', code: 'BRU', lat: 50.901, lon: 4.484 },
-            'LPPT': { city: 'Lisbon', code: 'LIS', lat: 38.774, lon: -9.134 },
-            'LGAV': { city: 'Athens', code: 'ATH', lat: 37.936, lon: 23.947 },
-            'LTFM': { city: 'Istanbul', code: 'IST', lat: 41.262, lon: 28.742 },
-            'UUEE': { city: 'Moscow', code: 'SVO', lat: 55.973, lon: 37.415 },
-            // Major US airports
-            'KJFK': { city: 'New York', code: 'JFK', lat: 40.640, lon: -73.779 },
-            'KLAX': { city: 'Los Angeles', code: 'LAX', lat: 33.943, lon: -118.408 },
-            'KORD': { city: 'Chicago', code: 'ORD', lat: 41.978, lon: -87.904 },
-            'KATL': { city: 'Atlanta', code: 'ATL', lat: 33.637, lon: -84.428 },
-            'KDFW': { city: 'Dallas', code: 'DFW', lat: 32.897, lon: -97.038 },
-            'KDEN': { city: 'Denver', code: 'DEN', lat: 39.862, lon: -104.673 },
-            'KSFO': { city: 'San Francisco', code: 'SFO', lat: 37.619, lon: -122.375 },
-            'KMIA': { city: 'Miami', code: 'MIA', lat: 25.795, lon: -80.287 },
-            'KEWR': { city: 'Newark', code: 'EWR', lat: 40.693, lon: -74.169 },
-            'KBOS': { city: 'Boston', code: 'BOS', lat: 42.365, lon: -71.010 },
-            // Asia/Middle East
-            'VHHH': { city: 'Hong Kong', code: 'HKG', lat: 22.309, lon: 113.915 },
-            'RJTT': { city: 'Tokyo', code: 'HND', lat: 35.553, lon: 139.781 },
-            'RJAA': { city: 'Tokyo', code: 'NRT', lat: 35.765, lon: 140.386 },
-            'RKSI': { city: 'Seoul', code: 'ICN', lat: 37.463, lon: 126.440 },
-            'WSSS': { city: 'Singapore', code: 'SIN', lat: 1.350, lon: 103.994 },
-            'OMDB': { city: 'Dubai', code: 'DXB', lat: 25.253, lon: 55.364 },
-            'OERK': { city: 'Riyadh', code: 'RUH', lat: 24.958, lon: 46.699 },
-            'VIDP': { city: 'Delhi', code: 'DEL', lat: 28.556, lon: 77.100 },
-            'VABB': { city: 'Mumbai', code: 'BOM', lat: 19.089, lon: 72.868 },
-            'ZBAA': { city: 'Beijing', code: 'PEK', lat: 40.080, lon: 116.585 },
-            'ZSPD': { city: 'Shanghai', code: 'PVG', lat: 31.143, lon: 121.805 },
-            'VTBS': { city: 'Bangkok', code: 'BKK', lat: 13.681, lon: 100.747 },
-            // Other
-            'YSSY': { city: 'Sydney', code: 'SYD', lat: -33.946, lon: 151.177 },
-            'YMML': { city: 'Melbourne', code: 'MEL', lat: -37.673, lon: 144.843 },
-            'NZAA': { city: 'Auckland', code: 'AKL', lat: -37.008, lon: 174.792 },
-            'FAOR': { city: 'Johannesburg', code: 'JNB', lat: -26.139, lon: 28.246 },
-            'SBGR': { city: 'São Paulo', code: 'GRU', lat: -23.432, lon: -46.470 },
-            'MMMX': { city: 'Mexico City', code: 'MEX', lat: 19.436, lon: -99.072 },
-            'CYYZ': { city: 'Toronto', code: 'YYZ', lat: 43.677, lon: -79.631 },
-            'CYVR': { city: 'Vancouver', code: 'YVR', lat: 49.195, lon: -123.179 },
-        };
-
-        // Get airport info from ICAO code
-        function getAirportInfo(icao) {
-            return airports[icao] || null;
-        }
-
-        // Format ETA as hours and minutes
-        function formatETA(minutes) {
-            if (minutes < 1) return '< 1 min';
-            if (minutes < 60) return `${Math.round(minutes)} min`;
-            const hours = Math.floor(minutes / 60);
-            const mins = Math.round(minutes % 60);
-            return mins > 0 ? `${hours}h ${mins}m` : `${hours}h`;
-        }
-
-        // Initialize map
-        function initMap() {
-            map = L.map('map').setView([38.7756, -9.1354], 12);
-            L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-                attribution: '&copy; OpenStreetMap, &copy; CARTO'
-            }).addTo(map);
-        }
-
-        // Calculate distance between two coordinates (Haversine formula)
-        function calculateDistance(lat1, lon1, lat2, lon2) {
-            const R = 6371; // Earth's radius in km
-            const dLat = (lat2 - lat1) * Math.PI / 180;
-            const dLon = (lon2 - lon1) * Math.PI / 180;
-            const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
-                      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-                      Math.sin(dLon/2) * Math.sin(dLon/2);
-            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
-            return R * c;
-        }
-
-        // Use browser geolocation
-        function useMyLocation() {
-            if (!navigator.geolocation) {
-                showError('Geolocation is not supported by your browser');
-                return;
-            }
-
-            navigator.geolocation.getCurrentPosition(
-                (position) => {
-                    document.getElementById('latitude').value = position.coords.latitude.toFixed(4);
-                    document.getElementById('longitude').value = position.coords.longitude.toFixed(4);
-                    updateMapCenter();
-                },
-                (error) => {
-                    showError('Unable to get your location: ' + error.message);
-                }
-            );
-        }
-
-        // Update map center and marker
-        function updateMapCenter() {
-            const lat = parseFloat(document.getElementById('latitude').value);
-            const lon = parseFloat(document.getElementById('longitude').value);
-            const radius = parseFloat(document.getElementById('radius').value);
-
-            if (isNaN(lat) || isNaN(lon)) return;
-
-            map.setView([lat, lon], 11);
-
-            // Update location marker
-            if (myLocationMarker) {
-                myLocationMarker.setLatLng([lat, lon]);
-            } else {
-                myLocationMarker = L.circleMarker([lat, lon], {
-                    radius: 8,
-                    fillColor: '#00ff88',
-                    color: '#fff',
-                    weight: 2,
-                    fillOpacity: 1
-                }).addTo(map).bindPopup('Your Location');
-            }
-
-            // Update search radius circle
-            if (searchCircle) {
-                searchCircle.setLatLng([lat, lon]);
-                searchCircle.setRadius(radius * 1000);
-            } else {
-                searchCircle = L.circle([lat, lon], {
-                    radius: radius * 1000,
-                    color: '#00d4ff',
-                    fillColor: '#00d4ff',
-                    fillOpacity: 0.1,
-                    weight: 1
-                }).addTo(map);
-            }
-        }
-
-        // Create plane icon
-        function createPlaneIcon(heading) {
-            return L.divIcon({
-                className: 'plane-icon',
-                html: `<div style="transform: rotate(${heading || 0}deg); font-size: 24px; color: #00d4ff;">✈</div>`,
-                iconSize: [24, 24],
-                iconAnchor: [12, 12]
-            });
-        }
-
-        // Fetch planes from OpenSky Network
-        async function fetchPlanes() {
-            const lat = parseFloat(document.getElementById('latitude').value);
-            const lon = parseFloat(document.getElementById('longitude').value);
-            const radius = parseFloat(document.getElementById('radius').value);
-
-            if (isNaN(lat) || isNaN(lon)) {
-                showError('Please enter valid coordinates');
-                return;
-            }
-
-            // Fetch departures in parallel with plane data
-            fetchDepartures();
-
-            // Calculate bounding box (approximate)
-            const latDelta = radius / 111; // 1 degree latitude ≈ 111 km
-            const lonDelta = radius / (111 * Math.cos(lat * Math.PI / 180));
-
-            const lamin = lat - latDelta;
-            const lamax = lat + latDelta;
-            const lomin = lon - lonDelta;
-            const lomax = lon + lonDelta;
-
-            const url = `https://opensky-network.org/api/states/all?lamin=${lamin}&lomin=${lomin}&lamax=${lamax}&lomax=${lomax}`;
-
-            try {
-                const response = await fetch(url);
-
-                if (!response.ok) {
-                    if (response.status === 429) {
-                        showError('Rate limited by OpenSky API. Try increasing the update interval.');
-                        return;
-                    }
-                    throw new Error(`HTTP ${response.status}`);
-                }
-
-                const data = await response.json();
-                hideError();
-                processPlanes(data, lat, lon, radius);
-            } catch (error) {
-                showError(`Failed to fetch data: ${error.message}. This may be due to CORS restrictions - try using a browser extension or running locally.`);
-            }
-        }
-
-        // Fetch route info for a callsign
-        async function fetchRoute(callsign) {
-            if (!callsign || callsign === 'Unknown') return null;
-            if (routeCache.has(callsign)) return routeCache.get(callsign);
-
-            try {
-                const response = await fetch(`https://opensky-network.org/api/routes?callsign=${callsign}`);
-                if (response.ok) {
-                    const data = await response.json();
-                    if (data.route && data.route.length >= 2) {
-                        const originIcao = data.route[0];
-                        const destIcao = data.route[data.route.length - 1];
-                        const originInfo = getAirportInfo(originIcao);
-                        const destInfo = getAirportInfo(destIcao);
-                        const route = {
-                            origin: originIcao,
-                            destination: destIcao,
-                            originCity: originInfo?.city || originIcao,
-                            originCode: originInfo?.code || originIcao,
-                            destCity: destInfo?.city || destIcao,
-                            destCode: destInfo?.code || destIcao,
-                            destLat: destInfo?.lat,
-                            destLon: destInfo?.lon
-                        };
-                        routeCache.set(callsign, route);
-                        return route;
-                    }
-                }
-            } catch (e) {
-                // Route lookup failed, not critical
-            }
-            routeCache.set(callsign, null);
-            return null;
-        }
-
-        // Process and display planes
-        async function processPlanes(data, userLat, userLon, radius) {
-            // Clear old markers
-            markers.forEach(m => map.removeLayer(m));
-            markers = [];
-
-            if (!data.states || data.states.length === 0) {
-                document.getElementById('planesContainer').innerHTML =
-                    '<div class="no-planes">No planes detected in your area right now.</div>';
-                updateStatus(0);
-                return;
-            }
-
-            // Parse planes and calculate distances
-            // OpenSky API response format:
-            // 0: icao24, 1: callsign, 2: origin_country, 3: time_position,
-            // 4: last_contact, 5: longitude, 6: latitude, 7: baro_altitude,
-            // 8: on_ground, 9: velocity, 10: true_track, 11: vertical_rate,
-            // 12: sensors, 13: geo_altitude, 14: squawk, 15: spi, 16: position_source
-
-            let planes = data.states
-                .filter(s => s[5] !== null && s[6] !== null && !s[8]) // Has position and not on ground
-                .map(s => {
-                    const planeLat = s[6];
-                    const planeLon = s[5];
-                    const distance = calculateDistance(userLat, userLon, planeLat, planeLon);
-
-                    return {
-                        icao24: s[0],
-                        callsign: (s[1] || '').trim() || 'Unknown',
-                        country: s[2],
-                        latitude: planeLat,
-                        longitude: planeLon,
-                        altitude: s[7] || s[13], // baro or geo altitude
-                        velocity: s[9],
-                        heading: s[10],
-                        verticalRate: s[11],
-                        squawk: s[14],
-                        distance: distance
-                    };
-                })
-                .filter(p => p.distance <= radius)
-                .sort((a, b) => a.distance - b.distance);
-
-            updateStatus(planes.length);
-
-            if (planes.length === 0) {
-                document.getElementById('planesContainer').innerHTML =
-                    '<div class="no-planes">No planes detected within your radius.</div>';
-                return;
-            }
-
-            // Look up departure info for each plane from airport data
-            planes.forEach(plane => {
-                const depInfo = lookupDeparture(plane.callsign);
-                if (depInfo) {
-                    plane.departure = depInfo;
-                    // Calculate ETA if we have destination coordinates and velocity
-                    if (depInfo.destLat && depInfo.destLon && plane.velocity > 0) {
-                        const distToDest = calculateDistance(plane.latitude, plane.longitude, depInfo.destLat, depInfo.destLon);
-                        plane.etaMinutes = (distToDest / (plane.velocity * 3.6)) * 60;
-                    }
-                }
-            });
-
-            // Render plane cards
-            const container = document.getElementById('planesContainer');
-
-            function renderPlaneCards() {
-                container.innerHTML = planes.map((plane, index) => `
-                    <div class="plane-card ${index === 0 ? 'closest' : ''}">
-                        <div class="plane-header">
-                            <div>
-                                <div class="callsign">${plane.callsign}</div>
-                                ${plane.departure
-                                    ? `<div class="route">${plane.departure.destCity} <span style="color: #888; font-size: 0.85em;">(${plane.departure.destCode})</span></div>`
-                                    : `<div style="color: #666; font-size: 0.75em;">From: ${plane.country}</div>`}
-                            </div>
-                            <div style="text-align: right;">
-                                ${index === 0 ? '<span class="closest-label">CLOSEST</span><br>' : ''}
-                                <span class="distance">${plane.distance.toFixed(1)} km</span>
-                            </div>
-                        </div>
-                        ${plane.departure && plane.etaMinutes ? `
-                        <div style="margin-top: 6px; font-size: 0.8em;">
-                            <span style="color: #888;">ETA:</span> <span style="color: #00ff88;">${formatETA(plane.etaMinutes)}</span>
-                        </div>
-                        ` : ''}
-                        <div style="margin-top: 8px; font-size: 0.7em;">
-                            <a href="https://www.flightradar24.com/${plane.callsign}" target="_blank"
-                               style="color: #00d4ff;">FlightRadar24 →</a>
-                        </div>
-                    </div>
-                `).join('');
-            }
-
-            // Render cards
-            renderPlaneCards();
-
-            // Add markers to map
-            planes.forEach((plane, index) => {
-                const marker = L.marker([plane.latitude, plane.longitude], {
-                    icon: createPlaneIcon(plane.heading)
-                }).addTo(map);
-
-                const destStr = plane.departure ? `→ ${plane.departure.destCity}` : '';
-                marker.bindPopup(`
-                    <strong>${plane.callsign}</strong>${destStr ? ' ' + destStr : ''}<br>
-                    ${plane.etaMinutes ? 'ETA: ' + formatETA(plane.etaMinutes) + '<br>' : ''}
-                    Distance: ${plane.distance.toFixed(1)} km
-                `);
-
-                markers.push(marker);
-            });
-
-            document.getElementById('lastUpdate').textContent = 'Last update: ' + new Date().toLocaleTimeString();
-        }
-
-        // Update status display
-        function updateStatus(count) {
-            document.getElementById('statusText').textContent =
-                `Tracking: ${count} plane${count !== 1 ? 's' : ''} in range`;
-        }
-
-        // Start tracking
-        function startTracking() {
-            const lat = parseFloat(document.getElementById('latitude').value);
-            const lon = parseFloat(document.getElementById('longitude').value);
-
-            if (isNaN(lat) || isNaN(lon)) {
-                showError('Please enter valid coordinates or use "Use My Location"');
-                return;
-            }
-
-            updateMapCenter();
-
-            const interval = parseInt(document.getElementById('interval').value) * 1000;
-
-            document.getElementById('statusDot').classList.add('active');
-            document.getElementById('startBtn').style.display = 'none';
-            document.getElementById('stopBtn').style.display = 'inline-block';
-
-            fetchPlanes(); // Fetch immediately
-            trackingInterval = setInterval(fetchPlanes, interval);
-        }
-
-        // Stop tracking
-        function stopTracking() {
-            if (trackingInterval) {
-                clearInterval(trackingInterval);
-                trackingInterval = null;
-            }
-
-            document.getElementById('statusDot').classList.remove('active');
-            document.getElementById('statusText').textContent = 'Tracking stopped';
-            document.getElementById('startBtn').style.display = 'inline-block';
-            document.getElementById('stopBtn').style.display = 'none';
-        }
-
-        // Show error message
-        function showError(message) {
-            const errorEl = document.getElementById('error');
-            errorEl.textContent = message;
-            errorEl.style.display = 'block';
-        }
-
-        // Hide error message
-        function hideError() {
-            document.getElementById('error').style.display = 'none';
-        }
-
-        // Initialize
-        initMap();
-        fetchDepartures(); // Load departures on page load
-
-        // Refresh departures display every minute to keep time filtering current
-        setInterval(() => {
-            if (recentDepartures.length > 0) {
-                renderDepartures();
-            }
-        }, 60000);
-
-        // Update map when inputs change
-        document.getElementById('latitude').addEventListener('change', updateMapCenter);
-        document.getElementById('longitude').addEventListener('change', updateMapCenter);
-        document.getElementById('radius').addEventListener('change', updateMapCenter);
-    </script>
+<main>
+  <h1>Planes over Lavadores</h1>
+  <div id="status" role="status">Looking for planes…</div>
+  <div id="runway" hidden></div>
+  <div id="arrivals"></div>
+  <div id="departures"></div>
+  <div id="map"></div>
+  <div id="log"></div>
+  <footer>
+    Positions: <span id="source">–</span>. Routes:
+    <a href="https://github.com/vradarserver/standing-data">Virtual Radar Server standing data</a> and
+    <a href="https://www.adsbdb.com">adsbdb</a>, matched by callsign, so an origin can occasionally be out of date.
+    Times are estimates.
+  </footer>
+</main>
+
+<script>
+// ---------- Places ----------
+const AIRPORT = 'LPPR';
+const SPOT = { lat: 41.1290, lon: -8.6680 };              // Lavadores
+const RWY35 = { lat: 41.2338, lon: -8.6775 };             // southern threshold (landing northwards)
+const RWY17 = { lat: 41.2607, lon: -8.6845 };             // northern threshold (landing southwards)
+const NORTHBOUND = 349;                                   // true heading when landing from the south
+const REFRESH_MS = 10000;
+const rad = d => d * Math.PI / 180;
+
+// Kilometres from a to b: x east, y north
+function offset(a, b) {
+  return { x: (b.lon - a.lon) * 111.32 * Math.cos(rad(a.lat)), y: (b.lat - a.lat) * 111.2 };
+}
+function km(a, b) { const o = offset(a, b); return Math.hypot(o.x, o.y); }
+// Position relative to a runway end: "out" km along the approach path, "side" km off it
+function onApproach(threshold, landingHeading, p) {
+  const o = offset(threshold, p), h = rad(landingHeading + 180);
+  return { out: o.x * Math.sin(h) + o.y * Math.cos(h), side: Math.abs(o.x * Math.cos(h) - o.y * Math.sin(h)) };
+}
+const angle = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
+const SPOT_OUT = onApproach(RWY35, NORTHBOUND, SPOT).out; // where on the approach Lavadores is
+
+// ---------- Live positions ----------
+// Address of the Cloudflare Worker running plane-tracker-worker.js (setup steps are in that file)
+const RELAY = '';
+async function get(url) {
+  const r = await fetch(url, { signal: AbortSignal.timeout(12000) });
+  if (!r.ok) { const e = new Error('HTTP ' + r.status); e.status = r.status; throw e; }
+  return r;
+}
+async function fetchPlanes() {
+  const d = await (await get(RELAY)).json();
+  document.getElementById('source').textContent = d.source;
+  return d.ac.map(a => ({
+    hex: a.hex, callsign: (a.flight || '').trim(), reg: a.r || '', type: a.t || '', desc: a.desc || '',
+    lat: a.lat, lon: a.lon, ground: a.alt_baro === 'ground',
+    alt: (typeof a.alt_baro === 'number' ? a.alt_baro : a.alt_geom) * 0.3048,
+    kmh: a.gs * 1.852, track: a.track, climb: (a.baro_rate ?? a.geom_rate ?? 0) * 0.00508,
+    age: a.seen_pos ?? 0
+  })).filter(p => p.lat != null && p.lon != null && !p.ground && p.age < 60);
+}
+
+// ---------- Airlines, airports and routes ----------
+const DATA = 'https://raw.githubusercontent.com/vradarserver/standing-data/main/';
+const files = {};
+function csvRow(line) {
+  return [...line.matchAll(/("(?:[^"]|"")*"|[^,]*)(?:,|$)/g)].map(m => m[1].replace(/^"|"$/g, '').replace(/""/g, '"'));
+}
+// Loads a CSV once, as a Map from its first column to the row. A missing file is an empty Map.
+function table(path) {
+  return files[path] ??= get(DATA + path).then(r => r.text()).then(t =>
+    new Map(t.replace(/^\uFEFF/, '').split(/\r?\n/).slice(1).filter(Boolean).map(l => { const r = csvRow(l); return [r[0], r]; }))
+  ).catch(e => {
+    if (e.status === 404) return new Map();
+    delete files[path];
+    throw e;
+  });
+}
+async function airport(code) {
+  const r = (await table(`airports/schema-01/${code[0]}/${code.slice(0, 2)}.csv`)).get(code);
+  return r ? { icao: code, iata: r[3], city: r[4] || r[1], name: r[1], country: r[5] } : { icao: code, iata: '', city: code, name: code, country: '' };
+}
+const NICE_NAMES = { TAP: 'TAP Air Portugal', RYR: 'Ryanair', EJU: 'easyJet Europe', EZY: 'easyJet', EZS: 'easyJet Switzerland', TVF: 'Transavia France', VLG: 'Vueling' };
+async function airline(code) {
+  if (NICE_NAMES[code]) return NICE_NAMES[code];
+  const rows = await table('airlines/schema-01/airlines.csv');
+  return rows.get(code)?.[1] || '';
+}
+const SPLIT = new Set(['RYR', 'EJU', 'EZY']); // big airlines are stored by first digit
+function splitCallsign(cs) {
+  const m = /^([A-Z]{3})0*(\d[A-Z0-9]*)$/.exec(cs);
+  return m && { code: m[1], num: m[2] };
+}
+async function lookUpRoute(cs) {
+  const c = splitCallsign(cs);
+  if (!c) return null;
+  const dir = `routes/schema-01/${c.code[0]}/${c.code}-`;
+  const order = [`${dir}all.csv`, `${dir}${c.num[0]}.csv`];
+  if (SPLIT.has(c.code)) order.reverse();
+  let first = null;
+  for (const path of order) {
+    const row = (await table(path)).get(c.code + c.num);
+    if (row) { first = await Promise.all(row[4].split('-').map(airport)); break; }
+  }
+  if (first?.some(a => a.icao === AIRPORT)) return first;
+  // Not listed, or listed without Porto: ask the second database
+  try {
+    const f = (await (await get('https://api.adsbdb.com/v0/callsign/' + encodeURIComponent(cs))).json()).response.flightroute;
+    return [f.origin, f.midpoint, f.destination].filter(Boolean).map(a =>
+      ({ icao: a.icao_code, iata: a.iata_code, city: a.municipality, name: a.name, country: a.country_iso_name }));
+  } catch (e) {
+    if (e.status === 404 || first) return first;
+    throw e;
+  }
+}
+const info = {}; // callsign -> { airline, route, done, retry }
+async function identify(cs) {
+  const known = info[cs];
+  if (known && (known.done || Date.now() < known.retry)) return;
+  const i = info[cs] = known || { airline: '', route: null, done: false };
+  i.retry = Date.now() + 60000;
+  const c = splitCallsign(cs);
+  const [a, r] = await Promise.allSettled([c ? airline(c.code) : '', lookUpRoute(cs)]);
+  if (a.status === 'fulfilled') i.airline = a.value;
+  if (r.status === 'fulfilled') i.route = r.value;
+  i.done = a.status === 'fulfilled' && r.status === 'fulfilled';
+}
+
+// ---------- What is each plane doing? ----------
+let landingFrom = null; // 'south' or 'north', from the last plane seen lined up with the runway
+function classify(p) {
+  p.info = info[p.callsign] || { airline: '', route: null, done: !p.callsign };
+  const route = p.info.route || [];
+  const at = route.findIndex((a, i) => i > 0 && a.icao === AIRPORT);
+  p.origin = at > 0 ? route[at - 1] : null;
+  const leaves = route.findIndex((a, i) => i < route.length - 1 && a.icao === AIRPORT);
+  p.dest = leaves >= 0 ? route[leaves + 1] : null;
+
+  const s = onApproach(RWY35, NORTHBOUND, p), n = onApproach(RWY17, NORTHBOUND - 180, p);
+  const low = out => p.alt < 500 + out * 90; // generous band around the normal 3 degree descent
+  const lined = (a, h) => a.out > 0 && a.out < 35 && a.side < 1 + a.out * 0.06 && angle(p.track, h) < 25 && p.climb < 1.5 && low(a.out);
+  p.out = s.out;
+  if (lined(s, NORTHBOUND)) p.final = 'south';
+  else if (lined(n, NORTHBOUND - 180)) p.final = 'north';
+
+  const near = km(RWY35, p);
+  p.departing = !p.final && p.climb > 1.5 && near < 40 && p.alt < 5000 && (!!p.dest || !p.origin);
+  // Low and descending this close to the airport means Porto, even if the callsign has no route on record
+  const comingDown = p.climb < -1 && near < 70 && p.alt < 4000;
+  p.arriving = !!p.final || comingDown || (!!p.origin && !p.departing && (p.climb < -1 || p.alt < 3500));
+  p.near = near;
+}
+function estimate(p) {
+  const side = p.final || landingFrom || 'south';
+  p.side = side;
+  if (p.final === 'south') p.min = (p.out - SPOT_OUT) / p.kmh * 60;
+  else {
+    // Fly to a point 18 km out on the approach, then in along it. Planes slow down on the way.
+    const end = side === 'south' ? RWY35 : RWY17, h = rad(NORTHBOUND + (side === 'south' ? 180 : 0));
+    const join = { lat: end.lat + 18 * Math.cos(h) / 111.2, lon: end.lon + 18 * Math.sin(h) / (111.32 * Math.cos(rad(end.lat))) };
+    p.min = p.final ? onApproach(RWY17, NORTHBOUND - 180, p).out / p.kmh * 60
+      : km(p, join) / ((p.kmh + 330) / 2) * 60 + (side === 'south' ? 18 - SPOT_OUT : 18) / 290 * 60;
+  }
+}
+
+// ---------- Drawing ----------
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const clock = t => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Lisbon' });
+const countryNames = new Intl.DisplayNames(['en'], { type: 'region' });
+function place(a) {
+  let c = a.country;
+  try { c = countryNames.of(a.country); } catch {}
+  return esc(a.city) + (a.iata ? ` <span class="muted">(${esc(a.iata)}${c ? ', ' + esc(c) : ''})</span>` : '');
+}
+const TYPES = { A319: 'Airbus A319', A320: 'Airbus A320', A321: 'Airbus A321', A20N: 'Airbus A320neo', A21N: 'Airbus A321neo', A332: 'Airbus A330-200', A339: 'Airbus A330-900neo', B738: 'Boeing 737-800', B38M: 'Boeing 737 MAX 8', B752: 'Boeing 757-200', B788: 'Boeing 787-8', B789: 'Boeing 787-9', E190: 'Embraer E190', E195: 'Embraer E195', E290: 'Embraer E190-E2', E295: 'Embraer E195-E2', AT76: 'ATR 72-600', AT75: 'ATR 72-500', BCS1: 'Airbus A220-100', BCS3: 'Airbus A220-300', B77W: 'Boeing 777-300ER' };
+function facts(p) {
+  const v = p.climb < -1 ? 'descending' : p.climb > 1 ? 'climbing' : 'level';
+  const f = [
+    ['Speed', isFinite(p.kmh) ? Math.round(p.kmh) + ' km/h' : '?'],
+    ['Altitude', isFinite(p.alt) ? `${Math.max(0, Math.round(p.alt / 10) * 10).toLocaleString('en')} m, ${v}` : '?'],
+    ['From Lavadores', km(SPOT, p).toFixed(1) + ' km']
+  ];
+  const type = TYPES[p.type] || p.desc || p.type;
+  if (type) f.push(['Aircraft', type + (p.reg ? ` (${p.reg})` : '')]);
+  return '<div class="facts">' + f.map(([k, x]) => `<div><span>${k}</span> ${esc(x)}</div>`).join('') + '</div>';
+}
+const flightName = p => [p.info.airline, p.callsign || p.reg || 'No callsign'].filter(Boolean).map(esc).join(' · ');
+function originText(p) {
+  if (p.origin) return place(p.origin);
+  return p.info.done ? 'Origin unknown' : 'Looking up origin…';
+}
+function when(p) {
+  if (p.side === 'north') return `Lands in ~${Math.max(1, Math.round(p.min))} min`;
+  if (p.min < -0.4) return 'Just passed';
+  if (p.min < 0.4) return 'Overhead now';
+  return `${p.final ? '' : '~'}${Math.max(1, Math.round(p.min))} min`;
+}
+function render(planes) {
+  const arr = planes.filter(p => p.arriving);
+  arr.forEach(estimate);
+  // Planes that have passed drop to the end, so the top card is the one to look up for
+  arr.sort((a, b) => (a.side === 'south' && a.min < -0.4) - (b.side === 'south' && b.min < -0.4) || a.min - b.min);
+  $('arrivals').innerHTML = '<h2>Landing in Porto</h2>' + (arr.length ? arr.map((p, i) => `
+    <div class="card ${i ? '' : 'first'}">
+      <div class="top"><div class="from">${originText(p)}</div><div class="when">${when(p)}</div></div>
+      <div class="sub">${flightName(p)}</div>${facts(p)}
+    </div>`).join('') : '<p class="muted">No planes on their way in right now.</p>');
+
+  const dep = planes.filter(p => p.departing && p.out > 0).sort((a, b) => a.near - b.near);
+  $('departures').innerHTML = dep.length ? '<h2>Just took off, heading over Lavadores</h2>' + dep.map(p => `
+    <div class="card"><div class="from">${p.dest ? 'To ' + place(p.dest) : 'Destination unknown'}</div>
+    <div class="sub">${flightName(p)}</div>${facts(p)}</div>`).join('') : '';
+
+  $('runway').hidden = landingFrom !== 'north';
+  $('runway').textContent = 'Planes are landing from the north at the moment, so arrivals won\u2019t cross Lavadores. You\u2019ll see take-offs instead.';
+  drawMap(planes);
+}
+
+let map, layer;
+function initMap() {
+  if (!window.L) return;
+  map = L.map('map').setView([41.15, -8.67], 11);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { attribution: '&copy; OpenStreetMap, &copy; CARTO' }).addTo(map);
+  L.circleMarker([SPOT.lat, SPOT.lon], { radius: 7, color: '#fff', weight: 2, fillColor: '#00ff88', fillOpacity: 1 }).addTo(map).bindTooltip('Lavadores');
+  layer = L.layerGroup().addTo(map);
+}
+function drawMap(planes) {
+  if (!map) return;
+  layer.clearLayers();
+  for (const p of planes) {
+    const kind = p.arriving ? '' : p.departing ? 'dep' : 'other';
+    // The ✈ glyph points east, so subtract 90 degrees
+    const html = `<div class="plane ${kind}" style="transform:rotate(${(Number(p.track) || 0) - 90}deg)">✈</div>`;
+    L.marker([p.lat, p.lon], { icon: L.divIcon({ className: '', html, iconSize: [24, 24] }) })
+      .bindTooltip(flightName(p) + (p.origin && p.arriving ? '<br>from ' + place(p.origin) : '')).addTo(layer);
+  }
+}
+
+// ---------- Planes seen while the page was open (kept 24 hours in this browser) ----------
+let seen = [];
+try { seen = JSON.parse(localStorage.getItem('lavadores-log')) || []; } catch {}
+function record(planes) {
+  const now = Date.now();
+  seen = seen.filter(e => now - e.time < 864e5);
+  for (const p of planes) {
+    if (p.final !== 'south' || p.min > 0.2) continue;
+    const old = seen.find(e => e.hex === p.hex && now - e.time < 18e5);
+    const entry = { hex: p.hex, time: old?.time ?? now + p.min * 60000, from: p.origin?.city || old?.from || '', airline: p.info.airline || old?.airline || '', callsign: p.callsign, kmh: old?.kmh ?? Math.round(p.kmh) };
+    if (old) Object.assign(old, entry); else seen.unshift(entry);
+  }
+  try { localStorage.setItem('lavadores-log', JSON.stringify(seen)); } catch {}
+  $('log').innerHTML = seen.length ? `<h2>Passed over while this page was open</h2><table>
+    <tr><th>Time</th><th>From</th><th>Airline</th><th>Callsign</th><th>Speed</th></tr>` + seen.map(e =>
+    `<tr><td>${clock(e.time)}</td><td>${esc(e.from || 'Unknown')}</td><td>${esc(e.airline)}</td><td>${esc(e.callsign)}</td><td>${esc(e.kmh)} km/h</td></tr>`).join('') + '</table>' : '';
+}
+
+// ---------- Main loop ----------
+let planes = [];
+function update() {
+  planes.forEach(p => { p.final = null; classify(p); });
+  const lined = planes.filter(p => p.final).sort((a, b) => a.near - b.near)[0];
+  if (lined) landingFrom = lined.final;
+  render(planes);
+  record(planes);
+}
+let busy = false;
+async function tick() {
+  if (busy || document.hidden ) return;
+  busy = true;
+  try {
+    planes = await fetchPlanes();
+    $('status').className = '';
+    $('status').textContent = `Updated ${new Date().toLocaleTimeString('en-GB', { timeZone: 'Europe/Lisbon' })}`;
+    update();
+    // Only look up planes that could be using Porto, not everything cruising past
+    const wanted = planes.filter(p => p.callsign && (p.climb < -1 || p.alt < 5000));
+    await Promise.all(wanted.map(p => identify(p.callsign)));
+    update();
+  } catch (e) {
+    console.error(e);
+    $('status').className = 'bad';
+    $('status').textContent = 'Can\u2019t get live plane positions right now. Trying again every few seconds' + (planes.length ? '; what you see below is old.' : '.');
+  } finally { busy = false; }
+}
+initMap();
+record([]);
+if (RELAY) {
+  tick();
+  setInterval(tick, REFRESH_MS);
+  document.addEventListener('visibilitychange', tick);
+} else {
+  $('status').className = 'bad';
+  $('status').textContent = 'Not connected to live plane positions yet: add the relay address (see plane-tracker-worker.js).';
+}
+</script>
 </body>
 </html>
