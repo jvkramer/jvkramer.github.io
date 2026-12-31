@@ -49,7 +49,7 @@ SERIES = {
     "debt_dk": ("gov_10q_ggdebt", {"unit": "PC_GDP", "sector": "S13", "na_item": "GD", "geo": "DK"}, "2019-Q4"),
     "debt_ea": ("gov_10q_ggdebt", {"unit": "PC_GDP", "sector": "S13", "na_item": "GD", "geo": "EA20"}, "2019-Q4"),
     # Public financial assets minus debt, percent of GDP. Shown with the sign turned, as net debt
-    "public_net": ("gov_10q_ggfa", {"unit": "PC_GDP", "sector": "S13", "na_item": "BF90", "finpos": "LIAB", "geo": "DK"}, "2019-Q4"),
+    "public_net": ("gov_10q_ggfa", {"unit": "PC_GDP", "sector": "S13", "na_item": "BF90", "finpos": "LIAB", "stk_flow": "STK", "geo": "DK"}, "2019-Q4"),
     # Saving: households' rate, and gross saving of each part of the economy
     **{f"save_{c}": ("nasq_10_ki", {"unit": "PC", "s_adj": "SCA", "na_item": "SRG_S14_S15", "sector": "S14_S15", "geo": g}, "2019-Q1")
        for c, g in (("dk", "DK"), ("ea", "EA21"))},
