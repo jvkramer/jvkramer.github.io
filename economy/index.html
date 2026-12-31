@@ -237,11 +237,11 @@ function page(D,N,B,first){
   const gsrc=[...src('gdpa_cp','gva_pharma_cp')],nn=Math.max(ra.length,re.length);
   mount('since-2019',{k:T('GDP from 2019 to ','BNP fra 2019 til ')+lA,t:T('Whole years, adjusted for inflation, percent change since 2019','Hele år, korrigeret for inflation, ændring i procent siden 2019'),p:ap.slice(b0),d:0,u:U,sign:1,zero:1,src:gsrc,s:[s(Dk,pad(ra,nn)),s(Dk+' '+nP,pad(rx,nn),BL,{e:T('No pharma','Uden pharma')}),s(Ea,pad(re,nn),EA)]});
   // Other measures, next to GDP. Each row needs its own series; a row with an older quarter says so
-  const step=(k,b)=>(L(k)/S[k].values.at(-1-b)-1)*100,both2=(u,b)=>(L('cons_'+u)*wt('cons',b)+L('inv_'+u)*wt('inv',b))/(wt('cons',b)+wt('inv',b)),of2=f=>[f('qoq',1),f('yoy',4)],
+  const step=(k,b)=>(L(k)/S[k].values.at(-1-b)-1)*100,person=(g,b)=>((1+g/100)/(1+step('people',b)/100)-1)*100,both2=(u,b)=>(L('cons_'+u)*wt('cons',b)+L('inv_'+u)*wt('inv',b))/(wt('cons',b)+wt('inv',b)),of2=f=>[f('qoq',1),f('yoy',4)],
     OM=[[T('GDP','BNP'),'gdp_yoy',u=>L('gdp_'+u)],
-      [T('GDP per person','BNP pr. indbygger'),'gdp_yoy',(u,b)=>((1+L('gdp_'+u)/100)/(1+step('people',b)/100)-1)*100,'people'],
+      [T('GDP per person','BNP pr. indbygger'),'gdp_yoy',(u,b)=>person(L('gdp_'+u),b),'people'],
       [T('Household spending and fixed investment','Privatforbrug og faste investeringer'),'cons_yoy',both2],
-      [T('Households’ income per person','Husholdningernes indkomst pr. person'),'income_person',(u,b)=>step('income_person',b),'income_person'],
+      S.income_real?[T('Households’ income per person','Husholdningernes indkomst pr. person'),'income_real',(u,b)=>person(step('income_real',b),b),'income_real','people']:[T('Households’ income per person','Husholdningernes indkomst pr. person'),'income_person',(u,b)=>step('income_person',b),'income_person'],
       [T('Output per hour worked','Produktion pr. arbejdstime'),'hourly_yoy',u=>L('hourly_'+u),'hourly_qoq','hourly_yoy']].filter(([,,,...k])=>k.every(x=>S[x]));
   $('oms').textContent=T('Adjusted for inflation, percent change, ','Korrigeret for inflation, ændring i procent, ')+Q3;
   $('om').innerHTML=`<thead><tr><th></th><th scope="col">${T('On the quarter','Ift. kvartalet før')}</th><th scope="col">${T('On the year','Ift. året før')}</th></tr></thead><tbody>${OM.map(([t,k,f])=>`<tr><td>${esc(t)}${lp(k)===Q3?'':`<small>${lp(k)}</small>`}</td>${of2(f).map(v=>`<td>${sg(v)}</td>`).join('')}</tr>`).join('')}</tbody>`;

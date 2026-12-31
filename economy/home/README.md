@@ -25,7 +25,7 @@ the script only when the page needs it.
 | Table | Used for |
 |---|---|
 | `NKN1` | GDP, spending, trade, and investment by type |
-| `NKN3` | Households' disposable income per person, after inflation |
+| `NKN3` | Households' disposable income, after inflation. The page divides by the population |
 | `PRIS07` | Inflation, the EU-harmonised index |
 | `FORV1` | Consumer confidence, Statistics Denmark's own index |
 | `EDP6` | Gross public debt |

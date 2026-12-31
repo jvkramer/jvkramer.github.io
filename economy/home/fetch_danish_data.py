@@ -37,7 +37,7 @@ TABLES = {
     "AUS07": ("2010M01", {"YD": ["TOT"], "SAESONFAK": ["9"]}),
     "LBESK103": (f"{dt.date.today() - dt.timedelta(days=490):%YM%m}", {"*": SECTORS}),      # enough for a change on the year
     "LBESK104": ("2018M01", {"SEKTOR": ["1000"]}),
-    "NKN3": ("2025K1", {"TRANSAKT": ["B6G"], "PRISENHED": ["RKV_C"]}),      # disposable income per person, after inflation
+    "NKN3": ("2025K1", {"TRANSAKT": ["B6G"], "PRISENHED": ["RKV_M"]}),      # disposable income after inflation. Per person it is too rounded for growth rates
     "FORV1": ("2022M01", {"INDIKATOR": ["F1"]}),
     "EDP6": ("2019K4", {"SEKTOR": ["S.13"], "FININS": ["GD"]}),
     # Everything the public sector owns (AS) and owes (LI) at the end of the quarter
@@ -169,7 +169,7 @@ def one(table, key, code, since):
 # runs even if the tables are unchanged. The debt ratios need GDP, so NKN1 comes first.
 JOBS = [
     (("NKN1",), accounts, "gdp_year"),
-    one("NKN3", "income_person", ("B6G", "RKV_C"), "2025-Q1"),
+    (*one("NKN3", "income_real", ("B6G", "RKV_M"), "2025-Q1"), "income_real"),
     one("PRIS07", "hicp", ("000001", "300"), "2022-01"),
     one("FORV1", "confidence_dst", ("F1",), "2022-01"),
     (("EDP6",), debt),
