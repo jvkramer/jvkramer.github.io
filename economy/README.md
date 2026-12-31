@@ -113,8 +113,8 @@ the forecasters cover it, and leaves out forecasts more than a year old.
 
 ## Charts that can hide
 
-Household saving, who saves and investment by industry stay hidden while their Eurostat
-series are missing from `data.json`. The workflow log says why a series is missing ("not available yet").
+Household saving and who saves stay hidden while their Eurostat series are missing from
+`data.json`. The workflow log says why a series is missing ("not available yet").
 
 ## Kept by hand in `national.json`
 

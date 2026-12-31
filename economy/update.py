@@ -70,9 +70,6 @@ SERIES = {
     # Investment by type, to split its contribution to GDP growth (NKN1 has the growth rates)
     **{f"cp_inv_{k}": ("namq_10_an6", {"unit": "CP_MNAC", "s_adj": "SCA", "asset10": a, "geo": "DK"}, "2025-Q3")
        for k, a in {"ip": "N117G", "build": "N112G", "mach": "N11MG", "homes": "N111G"}.items()},
-    # Investment by industry, as a share of GDP
-    **{f"gfcf_{k}": ("nama_10_a64_p5", {"unit": "CP_MNAC", "na_item": "P51G", "asset10": "N11G", "nace_r2": n, "geo": "DK"}, "2015")
-       for k, n in (("total", "TOTAL"), ("pharma", "C21"), ("it", "J62_J63"), ("energy", "D"), ("transport", "H"))},
     # The ECB's own figures: (flow, series key, first month). No first month means the latest value only
     "ecb_deposit": ("ECB:FM", "B.U2.EUR.4F.KR.DFR.LEV", None),                        # dated by the day it took effect
     **{f"mort_ea_{k}": ("ECB:MIR", f"M.U2.B.A2C.{m}.R.A.2250.EUR.N", "2026-01")       # new home loans, by years fixed
