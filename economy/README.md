@@ -74,9 +74,9 @@ area can have different latest periods. Never set the last numbers side by side 
 `same(a,b)` in the page finds the euro area's number for Denmark's latest period, and `when(a,b)` prints
 both periods if they differ. A chart may run a month longer for one of them.
 
-Inflation is shown both ways in the key figures: Denmark's own index (`cpi_dk`), which the Danish news
-quotes, and the EU-harmonised one (`hicp`), the only one to set beside the euro area or the 2% target.
-Never compare the Danish index with the euro area. Consumer confidence is Statistics Denmark's own
+Danish inflation (`hicp`) comes from `PRIS07`, the EU-harmonised index, the same morning as the national
+one. Core inflation, services, food and energy come from Eurostat about a week later, so they can be a
+month behind the total. The table of price groups waits until it has all of them. Consumer confidence is Statistics Denmark's own
 (`confidence_dst`), which is several points lower than the EU's version, so do not mix the two.
 
 ## Dropping or adding a series
@@ -134,7 +134,7 @@ disagree at first glance. Keep it that way when adding charts:
 
 - Growth: GDP, never value added. Growth without pharma is GDP minus pharma's value added.
 - Other measures of growth: GDP comes first and is the same number as everywhere else. The GDP price index is left out on purpose: in Denmark it mostly follows export prices and would disagree with inflation.
-- Prices: the EU-harmonised index for every comparison. The national one is shown only as a Danish figure of its own (see Release days).
+- Prices: the EU-harmonised index, not the national one.
 - Unemployment: the Danish registered rate (AUS07). The EU survey rate appears only under Sources and method.
 - Vacancies: the private sector only, because public workplaces joined the total in 2026.
 - Investment by type: percent of GDP over four quarters, because single patent purchases swing a quarter.

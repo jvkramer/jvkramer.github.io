@@ -38,7 +38,7 @@ TABLES = {
     "EDP6": ("2019K4", {"SEKTOR": ["S.13"], "FININS": ["GD"]}),
     # Everything the public sector owns (AS) and owes (LI) at the end of the quarter
     "OFF22": ("2019K4", {"KONTO": ["U"], "FININS": ["F"], "AKTPAS": ["AS", "LI"], "KONSOL": ["CO"], "MODSEKNAT": ["MO"]}),
-    "PRIS01": ("2022M01", {"VAREGR": ["000000"], "ENHED": ["300"]}),         # Denmark's own index, on the year
+    "PRIS07": ("2022M01", {"VAREGR": ["000001"], "ENHED": ["300"]}),         # EU-harmonised, all items, on the year
     "DNRENTD": (f"{dt.date.today() - dt.timedelta(days=400):%YM%mD%d}", {"INSTRUMENT": ["OFONAA"], "LAND": ["DK"], "OPGOER": ["E"]}),
     "DNRNURI": ("2022M04", {"DATA": ["AL51EFFR"], "INDSEK": ["1400"], "VALUTA": ["DKK"], "LØBETID1": ["ALLE"],
                             "RENTFIX": ["S10A", "5A", "M1A"], "LAANSTR": ["ALLE"]}),
@@ -157,7 +157,7 @@ def one(table, key, code, since):
 JOBS = [
     (("NKN1",), accounts, "gdp_year"),
     one("NKN3", "income_person", ("B6G", "RKV_C"), "2025-Q1"),
-    one("PRIS01", "cpi_dk", ("000000", "300"), "2022-01"),
+    one("PRIS07", "hicp", ("000001", "300"), "2022-01"),
     one("FORV1", "confidence_dst", ("F1",), "2022-01"),
     (("EDP6",), debt),
     (("OFF22",), net_assets),
@@ -173,7 +173,7 @@ JOBS = [
 ]
 
 SAME = {"hicp", "debt_dk", "public_net"}
-EXACT = {"mort_fixed", "mort_5y", "mort_1y", "hicp", "cpi_dk"}      # hardly ever revised
+EXACT = {"mort_fixed", "mort_5y", "mort_1y", "hicp"}      # hardly ever revised
 
 def main():
     every = "--all" in sys.argv

@@ -40,6 +40,7 @@ these until the page uses them. Look a table up at `https://www.statbank.dk/<tab
 
 | Table | What | Period |
 |---|---|---|
+| `PRIS01` | Consumer prices, the national index | 2000-12 to 2026-11 |
 | `PRIS4321` | Producer and import prices | 2005-01 to 2026-11 |
 | `EJ56` | House prices | 1992Q1 to 2026Q2 |
 | `TVANG1` | Forced sales | 1993-01 to 2026-11 |

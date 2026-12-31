@@ -26,7 +26,7 @@ the script only when the page needs it.
 |---|---|
 | `NKN1` | GDP, spending, trade, and investment by type |
 | `NKN3` | Households' disposable income per person, after inflation |
-| `PRIS01` | Inflation, Denmark's own consumer price index |
+| `PRIS07` | Inflation, the EU-harmonised index |
 | `FORV1` | Consumer confidence, Statistics Denmark's own index |
 | `EDP6` | Gross public debt |
 | `OFF22` | What the public sector owns and owes: net debt |
