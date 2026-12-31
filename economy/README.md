@@ -5,10 +5,11 @@ One page of charts on the Danish economy, next to the euro area. Static files, n
 | File | What it does |
 |---|---|
 | `index.html` | The page: layout, chart code, wording rules |
-| `data.json` | Chart series, written by `update.py` |
+| `data.json` | Eurostat series, written by `update.py` |
+| `statbank.json` | Danish series, written by `home/fetch_danish_data.py` |
 | `national.json` | Figures kept by hand |
-| `update.py` | Downloads fresh series (Python 3.9+, no packages) |
-| `home/` | Script that fetches StatBank data from a home computer |
+| `update.py` | Downloads fresh Eurostat series (Python 3.9+, no packages) |
+| `home/` | Script that fetches StatBank data from a home computer, and a note of what else exists there |
 | `nowcast/` | GDP nowcast model and its test. Not used on the page |
 
 Live at https://jvkramer.github.io/economy/. The workflow
@@ -20,39 +21,37 @@ To view the page locally, run `python3 -m http.server` in this folder and open h
 
 ## StatBank
 
-StatBank Denmark often does not answer cloud servers, so the refresh waits up to
-90 seconds per request and gives up after three connections that never open. The
-stored numbers are then kept. If the workflow log shows warnings for these tables
-every day, run `python3 update.py` on your own computer about once a month and
-commit `data.json`.
+StatBank Denmark does not answer cloud servers, so the workflow no longer asks it. Run
+`home/fetch_danish_data.py` on your own computer about once a month and commit
+`statbank.json`; `home/README.md` has the steps. It downloads only what the page uses.
 
-The plan is to move the Danish series to StatBank, fetched from home with
-`home/fetch_danish_data.py`, and to keep Eurostat for the euro area. Danish
-definitions then lead for inflation, wages and house prices, as they already do for
-unemployment. If StatBank numbers are late, keep the last ones with their date. Do
-not fall back to Eurostat, because the definition would change unnoticed.
+Where both files hold a series, the page shows StatBank's, unless Eurostat already has a
+newer quarter. So GDP and its parts follow Statistics Denmark's latest revision, and a
+missed home run never holds the page back.
 
-| Table | Used for |
-|---|---|
-| `DNRNURI` | Mortgage rates |
-| `DNRENTM` | Meant for the yield curve, but it stopped carrying bond yields in 2012. To be replaced by the daily table `DNRENTD`; until then the Danish curve is kept by hand |
-| `DNNFU1`, `DNNFU2`, `DNNFU5` | Danmarks Nationalbank's Expectations Survey |
+If StatBank numbers are late, keep the last ones with their date. Do not fall back to
+Eurostat where the definition differs, because it would change unnoticed.
 
-A new series replaces the stored one only if the two agree where they
-overlap. If a series fails, the old values stay and the log gives the reason. The selections are in `STATBANK` and `CURVE` in `update.py`.
+## Charts that wait for their first data
+
+Household saving, who saves, investment by industry and the net debt line come from
+Eurostat series added on 31 December 2026, not yet tried against the live service. Each
+chart stays hidden until `update.py` has fetched its series. If one is still missing
+after a run, the workflow log says why ("not available yet").
 
 ## Kept by hand in `national.json`
 
-- Registered unemployment and employees
-- Policy rates and Danish bond yields
-- Euro area mortgage rates and expected inflation (ECB), and the short Danish mortgage rate
+- The ECB's rate, Danish bond yields, euro area mortgage rates and expected inflation (ECB)
+- The short Danish mortgage rate, until the first home run brings it
+- Net public wealth (Statistics Denmark), until Eurostat's series is in
+- The EU's unemployment measure, and the savings rate Danes expect
 - Flat and house prices per square metre (Finans Danmark, BM010)
-- Survey answers by region and age, and the release calendar
+- The release calendar
+
+The Expectations Survey series (`exp_`) and the Danish yield curve (`slope_dk`) are also
+kept by hand, in `data.json`.
 
 The page prints a date with each figure, so an old number is visible as old.
-
-`gdp_revision` replaces Eurostat's latest Danish GDP growth only while Eurostat
-still shows the earlier estimate. It switches itself off after that.
 
 ## One number per topic
 
@@ -62,10 +61,12 @@ disagree at first glance. Keep it that way when adding charts:
 - Growth: GDP, never value added. Growth without pharma is GDP minus pharma's value added.
 - Prices: the EU-harmonised index, not the national one.
 - Unemployment: the Danish registered rate (AUS07). The EU survey rate appears only under Sources and method.
+- Vacancies: the private sector only, because public workplaces joined the total in 2026.
+- Investment by type: shares over four quarters, because single patent purchases swing a quarter.
 - What drove GDP: contributions, with the last row making them add up.
 
 ## Sources and credit
 
 Eurostat. Statistics Denmark and Danmarks Nationalbank (CC BY 4.0, credit required).
-Mortgage rate history via realkredit.ai (CC BY 4.0). Finans Danmark: check its
+Mortgage rate history via realkredit.ai (CC BY 4.0), until the first home run. Finans Danmark: check its
 terms before republishing the square-metre prices. ECB.

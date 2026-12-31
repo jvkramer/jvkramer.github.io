@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Refresh data.json from Eurostat and StatBank Denmark. Standard library only.
+"""Refresh data.json from Eurostat. Standard library only.
 
 Run:  python3 update.py
 A series that fails to download keeps its previous values, so one outage
-never blanks a chart. Hand-kept figures live in national.json (see README).
+never blanks a chart. StatBank figures come from home/fetch_danish_data.py, and
+hand-kept ones live in national.json (see README).
 """
-import csv, datetime as dt, io, json, os, re, sys, urllib.parse, urllib.request, time
+import datetime as dt, json, os, sys, urllib.parse, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "data.json")
@@ -42,36 +43,26 @@ SERIES = {
     "house_yoy": ("prc_hpi_q", {"unit": "RCH_A", "purchase": "TOTAL", "geo": "DK"}, "2019-Q1"),
     "house_yoy_ea": ("prc_hpi_q", {"unit": "RCH_A", "purchase": "TOTAL", "geo": "EA"}, "2019-Q1"),
     "confidence": ("ei_bsco_m", {"indic": "BS-CSMCI", "s_adj": "SA", "unit": "BAL", "geo": "DK"}, "2022-01"),
-    **{f"retail_{c}": ("sts_trtu_m", {"unit": "PCH_SM", "s_adj": "CA", "nace_r2": "G47", "indic_bt": "VOL_SLS", "geo": g}, "2022-01")
-       for c, g in (("dk", "DK"), ("ea", "EA21"))},
     "current_account": ("bop_gdp6_q", {"freq": "A", "unit": "PC_GDP", "s_adj": "NSA", "bop_item": "CA",
                         "stk_flow": "BAL", "partner": "WRL_REST", "geo": "DK"}, "2021"),
     "balance": ("gov_10dd_edpt1", {"unit": "PC_GDP", "sector": "S13", "na_item": "B9", "geo": "DK"}, "2015"),
     "debt_dk": ("gov_10q_ggdebt", {"unit": "PC_GDP", "sector": "S13", "na_item": "GD", "geo": "DK"}, "2019-Q4"),
     "debt_ea": ("gov_10q_ggdebt", {"unit": "PC_GDP", "sector": "S13", "na_item": "GD", "geo": "EA20"}, "2019-Q4"),
+    # Public financial assets minus debt, percent of GDP. Shown with the sign turned, as net debt
+    "public_net": ("gov_10q_ggfa", {"unit": "PC_GDP", "sector": "S13", "na_item": "BF90", "geo": "DK"}, "2019-Q4"),
+    # Saving: households' rate, and gross saving of each part of the economy
+    **{f"save_{c}": ("nasq_10_ki", {"unit": "PC", "s_adj": "SCA", "na_item": "SRG_S14_S15", "geo": g}, "2019-Q1")
+       for c, g in (("dk", "DK"), ("ea", "EA21"))},
+    **{f"sav_{k}": ("nasa_10_nf_tr", {"unit": "CP_MNAC", "direct": "PAID", "na_item": "B8G", "sector": s, "geo": "DK"}, "2011")
+       for k, s in (("households", "S14_S15"), ("firms", "S11"), ("banks", "S12"), ("public", "S13"))},
+    # Investment by industry, for each industry's share of the total
+    **{f"gfcf_{k}": ("nama_10_a64_p5", {"unit": "CP_MNAC", "asset10": "N11G", "nace_r2": n, "geo": "DK"}, "2015")
+       for k, n in (("total", "TOTAL"), ("pharma", "C21"), ("it", "J62_J63"), ("energy", "D"), ("transport", "H"))},
 }
 
-# StatBank Denmark (also carries Danmarks Nationalbank's tables).
-# key: (table, patterns, first period). In each variable the value whose code or
-# English text matches a pattern is used; other variables must have a total.
-STATBANK = {
-    "mort_fixed": ("DNRNURI", [r"^AL51EFFR$", r"^1400$", r"^S10A$", r"^DKK$|Danish kron"], "2022-04"),
-    "mort_5y":    ("DNRNURI", [r"^AL51EFFR$", r"^1400$", r"^5A$", r"^DKK$|Danish kron"], "2022-04"),
-    "exp_infl":   ("DNNFU2", [r"^Expectations of the inflation.*12 months", r"^Median"], "2024-10"),
-    "exp_perc":   ("DNNFU2", [r"^Perceptions of the inflation.*12 months", r"^Median"], "2024-10"),
-    "exp_pay":    ("DNNFU1", [r"change.* in own income.*12 months", r"^Median"], "2024-10"),
-    "exp_pay_lo": ("DNNFU1", [r"change.* in own income.*12 months", r"^Lower quartile"], "2024-10"),
-    "exp_pay_hi": ("DNNFU1", [r"change.* in own income.*12 months", r"^Upper quartile"], "2024-10"),
-    "exp_house":  ("DNNFU5", [r"house prices in one.s municipality.*12 months", r"^Median"], "2024-10"),
-    "exp_house_lo": ("DNNFU5", [r"house prices in one.s municipality.*12 months", r"^Lower quartile"], "2024-10"),
-    "exp_house_hi": ("DNNFU5", [r"house prices in one.s municipality.*12 months", r"^Upper quartile"], "2024-10"),
-}
-CURVE = ("DNRENTM", {"2": [r"government bond.*\b2[- ]year|\b2[- ]year.*government bond", r"Denmark"],
-                     "10": [r"government bond.*\b10[- ]year|\b10[- ]year.*government bond", r"Denmark"]}, "2022-01")
-SB = "https://api.statbank.dk/v1/"
-SB_WAIT = 90      # seconds; StatBank can be slow to answer cloud servers
+# Kept by hand: read off Danmarks Nationalbank's charts, and a few Danish yield curve points
+BY_HAND = ("exp_", "slope_dk")
 WHO = {"User-Agent": "Danish Economy Pulse (https://jvkramer.github.io/economy/)"}
-TOTAL = r"^(total|all\b|whole|everyone|population)"
 
 def record(dataset, start, values, updated):
     while values and values[-1] is None:
@@ -99,32 +90,6 @@ def get(url, wait=60):
     with urllib.request.urlopen(urllib.request.Request(url, headers=WHO), timeout=wait) as r:
         return r.read().decode("utf-8-sig")
 
-def choose(variables, patterns):
-    """Pick one code per StatBank variable; time gets every period."""
-    out, used = {}, set()
-    for v in variables:
-        if v.get("time"):
-            out[v["id"]] = "*"; continue
-        for i, pat in enumerate(patterns):
-            hit = [x["id"] for x in v["values"] if re.search(pat, x["id"], re.I) or re.search(pat, x["text"], re.I)]
-            if hit:
-                out[v["id"]] = hit[0]; used.add(i); break
-        else:
-            if v.get("elimination"): continue
-            hit = [x["id"] for x in v["values"] if re.search(TOTAL, x["text"], re.I)]
-            if not hit and len(v["values"]) == 1: hit = [v["values"][0]["id"]]
-            if not hit: raise ValueError(f"no match for variable '{v['id']}'")
-            out[v["id"]] = hit[0]
-    if len(used) != len(patterns):
-        raise ValueError("not found: " + ", ".join(p for i, p in enumerate(patterns) if i not in used))
-    return out
-
-def statbank(table, patterns, since):
-    info = json.loads(get(f"{SB}tableinfo/{table}?lang=en", SB_WAIT))
-    query = urllib.parse.urlencode({"lang": "en", "valuePresentation": "Code", **choose(info["variables"], patterns)}, safe="*")
-    rows = list(csv.DictReader(io.StringIO(get(f"{SB}data/{table}/CSV?{query}", SB_WAIT)), delimiter=";"))
-    return sb_record(table, rows, since, info["updated"])
-
 def agree(new, old, tol=None):
     """Stop a wrong selection from replacing good numbers: periods both hold must match.
     Without a tolerance, ordinary revisions pass and a changed definition does not."""
@@ -137,16 +102,6 @@ def agree(new, old, tol=None):
         raise ValueError(f"differs from the stored series by {gap:.2f}; check the selection")
     return new
 
-def sb_record(table, rows, since, updated):
-    got = {}
-    for r in rows:
-        p = r["TID"].replace("K", "-Q").replace("M", "-")
-        try: got[p] = float(r["INDHOLD"])
-        except ValueError: got[p] = None          # ".." means not available
-    periods = [p for p in sorted(got) if p >= since]
-    if not periods: raise ValueError(f"{table}: no values")
-    return record(table, periods[0], [got[p] for p in periods], updated)
-
 def save(series, fx):
     tmp = OUT + ".tmp"
     with open(tmp, "w") as f:
@@ -154,16 +109,6 @@ def save(series, fx):
         f.write(",\n".join(f"{json.dumps(k)}:{json.dumps(v, separators=(',', ':'))}" for k, v in series.items()))
         f.write("\n}}\n")
     os.replace(tmp, OUT)
-
-def slope():
-    """Danish ten-year minus two-year government yield, monthly."""
-    table, want, since = CURVE
-    two, ten = statbank(table, want["2"], since), statbank(table, want["10"], since)
-    if (two["start"], len(two["values"])) != (ten["start"], len(ten["values"])): raise ValueError("maturities do not line up")
-    r = record(table, two["start"], [None if a is None or b is None else round(round(b, 2) - round(a, 2), 2)
-                                     for a, b in zip(two["values"], ten["values"])], two["updated"])
-    n = len(r["values"]) - 1
-    return {**r, "two": round(two["values"][n], 2), "ten": round(ten["values"][n], 2)}
 
 def latest_fx():
     since = (dt.date.today() - dt.timedelta(days=21)).isoformat()
@@ -176,27 +121,21 @@ def main():
     before = json.load(open(OUT)) if os.path.exists(OUT) else {"series": {}, "fx": None}
     old, fx = before["series"], before["fx"]
     new, failed = {}, []
-    jobs = {**{k: (fetch, s) for k, s in SERIES.items()}, **{k: (statbank, s) for k, s in STATBANK.items()}, "slope_dk": (slope, ())}
-    dead = 0                                    # StatBank connections that never opened
-    for key, (how, spec) in jobs.items():
-        began = time.time()
+    for key, spec in SERIES.items():
         try:
-            if how is not fetch and dead >= 3: raise ConnectionError("skipped, StatBank does not answer")
-            new[key] = how(*spec)
-            agree(new[key], old.get(key), None if how is fetch else 0.3 if key == "slope_dk" else 0.15)
-            if how is not fetch: print(f"StatBank answered for {key} in {time.time() - began:.0f} s", flush=True)
+            new[key] = fetch(*spec); agree(new[key], old.get(key))
         except Exception as e:
-            failed.append(key); soft = how is not fetch
-            if soft and isinstance(e, OSError) and not hasattr(e, "code"): dead += 1
-            print(f"{'::warning::' if soft and os.environ.get('GITHUB_ACTIONS') else 'FAILED '}{key}: {type(e).__name__}: {e} ({time.time() - began:.0f} s)", flush=True)
-            if key in old: new[key] = old[key]
+            print(f"{'FAILED ' if key in old else '::warning::not available yet: '}{key}: {type(e).__name__}: {e}", flush=True)
+            if key in old: new[key] = old[key]; failed.append(key)
+            else: new.pop(key, None)
+    new.update({k: v for k, v in old.items() if k.startswith(BY_HAND)})
     try: fx = latest_fx()
     except Exception as e: failed.append("fx"); print(f"FAILED fx: {e}")
-    if len(failed) > len(jobs):
+    if not any(new[k] is not old.get(k) for k in new) and "fx" in failed:
         sys.exit("Nothing downloaded; data.json left as it was.")
     if new != old or fx != before["fx"]: save(new, fx)
-    print(f"{len(jobs) + 1 - len(failed)} of {len(jobs) + 1} series refreshed")
-    if any(k in SERIES or k == "fx" for k in failed): sys.exit(1)
+    print(f"{len(failed)} of {len(SERIES) + 1} known series failed")
+    if failed: sys.exit(1)
 
 if __name__ == "__main__":
     main()

@@ -1,238 +1,157 @@
 #!/usr/bin/env python3
-"""Download Danmarks Nationalbank, Statistics Denmark and Finans Danmark data.
-All three are served by the same open API, api.statbank.dk.
+"""Fetch the StatBank figures the page uses, and nothing else. Writes ../statbank.json.
 
-    python3 fetch_danish_data.py            everything on the list
-    python3 fetch_danish_data.py --new      only tables updated since the last run
-    python3 fetch_danish_data.py AUS07 ...  only these tables
+    python fetch_danish_data.py          only tables that changed since the last run
+    python fetch_danish_data.py --all    every table on the list again
 
-Needs Python 3.8+ and nothing else. Writes to a folder "danish_data" next to this
-file and packs it into danish_data.zip. No login or key is needed, nothing on the
-computer is changed outside that folder, and nothing is uploaded.
-Sources to cite: Danmarks Nationalbank; Statistics Denmark, StatBank; Finans Danmark
-(tables that start with FD_). In Finans Danmark's tables 0 and .. mean "too few sales".
+Run it from the repository, on a home or office connection: StatBank does not answer
+GitHub's servers. Needs Python 3.8+ and nothing else. No login or key.
+Per table it asks once for the description (small) and, if the table changed, once for
+exactly the values listed below: about 20 small requests in all, a second apart.
+Other tables that could be useful are listed in TABLES.md. Do not add one here before
+the page uses it.
 """
-import csv, datetime as dt, io, json, os, re, socket, ssl, sys, time, urllib.error, urllib.request, zipfile
+import csv, datetime as dt, io, json, os, ssl, sys, time, urllib.error, urllib.request
 
-API = "https://api.statbank.dk/v1/"
-HOSTED = {"FD_": "s20/"}      # Finans Danmark's own StatBank lives under this address
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "danish_data")
-MAX_CELLS = 300_000          # per table; larger tables are narrowed automatically
-PAUSE = 0.7                  # seconds between requests, to be a polite guest
+sys.path.insert(0, os.path.dirname(HERE)); sys.dont_write_bytecode = True
+from update import agree, record              # same checks as for the Eurostat series
 
-NATIONAL = r"^(all denmark|denmark|whole|total)|^00$"
+OUT = os.path.join(os.path.dirname(HERE), "statbank.json")
+API = "https://api.statbank.dk/v1/"
+PAUSE = 1.0
 
-# (what for, table ids to try, words in the title if none of the ids exists, values to keep, first year)
-# "Values to keep" maps words in a variable's name or code to words in its values.
-WANT = [
-  # --- Danmarks Nationalbank ---
-  ("Expectations: income",        ["DNNFU1"], None, {}, 2024),
-  ("Expectations: inflation",     ["DNNFU2"], None, {}, 2024),
-  ("Expectations: interest",      ["DNNFU3"], None, {}, 2024),
-  ("Expectations: consumption",   ["DNNFU4"], None, {}, 2024),
-  ("Expectations: house prices",  ["DNNFU5"], None, {}, 2024),
-  ("Interest rates, monthly",     ["DNRENTM"], None, {}, 1995),
-  # The monthly table stopped carrying bond yields in 2012, so the yield curve needs the daily one.
-  ("Interest rates, daily",       ["DNRENTD"], None, {"item|instrument": r"bond|yield|official|deposit|swap"}, 2012),
-  ("Exchange rates, monthly",     ["DNVALM"], None, {"currenc|valuta": r"USD|EUR|SEK|NOK|GBP|effective|^EFF"}, 1995),
-  ("Exchange rates, daily",       ["DNVALD"], None, {"currenc|valuta": r"USD|EUR|SEK|NOK|GBP|effective|^EFF"}, 2025),
-  ("New mortgage loans, rates",   ["DNRNURI"], None, {"sector|indsek": r"1400|household"}, 2003),
-  ("Mortgage loans outstanding",  ["DNRUURI"], None, {"sector|indsek": r"1400|household"}, 2003),
-  ("New bank loans, rates",       ["DNRNUM", "DNRNUPI"], None, {"sector|indsek": r"1400|household|1100|non-financial"}, 2003),
-  ("Bank deposits, rates",        ["DNRUIM", "DNRNIM"], None, {"sector|indsek": r"1400|household"}, 2003),
-  ("Card payments",               ["DNBSK1"], r"transactions.*cards", {}, 2003),
-  ("Lending survey",              [], r"lending survey", {}, 2008),
-  # --- Labour market ---
-  ("Unemployment, adjusted",      ["AUS07", "AUS09", "AUS08"], r"unemployed.*seasonally adjusted", {}, 2000),
-  ("Employees, monthly",          ["LBESK104", "LBESK02", "LBESK03"], r"employees.*seasonally adjusted", {}, 2008),
-  ("Labour force survey",         ["AKU111K", "AKU121K", "AKU101K"], r"labour force.*seasonally adjusted", {}, 2008),
-  ("Wage index",                  ["SBLON1", "ILON12", "ILON15"], r"index of average earnings|wage index", {}, 2005),
-  ("Job adverts and vacancies",   ["LSK01", "LSK02"], r"job vacanc", {}, 2010),
-  # --- Growth ---
-  ("Quarterly GDP and spending",  ["NKN1", "NKHO2", "NKH1"], r"^(demand and supply|key figures).*(quarter|seasonal)", {}, 1995),
-  ("Quarterly value added",       ["NKBP10", "NKB10", "NKBB10"], r"gross value added.*(quarter|seasonal)|production.*generation of income.*quarter", {}, 1995),
-  ("Growth without pharma",       [], r"pharma|medicin", {}, 1995),
-  ("GDP indicator",               [], r"gdp[- ]indicator|flash", {}, 2010),
-  # --- Monthly indicators, for the GDP nowcast ---
-  ("Industrial production",       ["IPOP21", "IPOP2015", "IPOP2021"], r"production index|index of production", {}, 2000),
-  ("Industrial turnover",         [], r"industr.*turnover|turnover.*industr", {}, 2000),
-  ("Retail trade index",          ["DETA212", "DETA152", "DETA21"], r"retail (trade|sales).*index|index.*retail", {}, 2000),
-  ("Consumer confidence",         ["FORV1"], r"consumer (confidence|expectations)", {}, 1995),
-  ("Business confidence",         ["KBS2", "KBI2", "KBYG33", "KBD2"], r"(confidence|sentiment) indicator", {}, 1998),
-  ("Goods trade, monthly",        ["UHM1", "UHMB", "SMDB"], r"(imports|exports).*seasonally adjusted|balance of trade", {}, 2000),
-  ("Balance of payments",         ["BBM", "BB1"], r"balance of payments.*(month|seasonal)", {}, 2005),
-  ("New car registrations",       ["BIL53", "BIL51", "BIL5"], r"new registrations.*(vehicles|cars)", {}, 2000),
-  ("Bankruptcies",                ["KONK4", "KONK3", "KONK9"], r"bankruptcies.*seasonal|declared bankruptcies", {}, 2000),
-  ("Hotel nights",                ["TURIST"], r"nights spent.*(month|period)", {}, 2000),
-  ("Building activity",           ["BYGV80", "BYGV05B"], r"construction.*seasonally adjusted|building.*seasonally adjusted", {}, 2000),
-  # --- Prices and housing ---
-  ("Consumer price index",        ["PRIS01", "PRIS111", "PRIS113"], r"^consumer price index", {"unit|enhed": r"^index"}, 2000),
-  ("Producer prices",             ["PRIS4321", "PRIS1521", "PRIS4315"], r"producer price index", {}, 2000),
-  ("House price index",           ["EJ56", "EJ55", "EJ67"], r"price index.*(sales of property|property)", {}, 1995),
-  ("Forced sales",                ["TVANG1"], r"forced sales", {}, 1993),
-  # --- Finans Danmark: housing market and mortgage lending ---
-  ("Prices per square metre",     ["FD_BM010"], None, {}, 1992),
-  ("Homes sold",                  ["FD_BM020"], None, {}, 2004),
-  ("Days on the market, sold",    ["FD_BM030"], None, {}, 2004),
-  ("Homes for sale, monthly",     ["FD_UDB010"], None, {}, 2004),
-  ("Asking prices, monthly",      ["FD_UDB020"], None, {}, 2004),
-  ("Days on the market, monthly", ["FD_UDB030"], None, {}, 2004),
-  ("Mortgage lending",            ["FD_UL10"], None, {"area|omr": NATIONAL}, 1995),
-  ("Interest-only mortgages",     ["FD_UL30"], None, {"area|omr": NATIONAL}, 2003),
-  ("Mortgage loan offers",        ["FD_LT10"], None, {"area|omr": NATIONAL}, 1995),
-  ("Arrears and repossessions",   ["FD_ROE1"], None, {"area|omr": NATIONAL}, 1995),
-]
-TOTAL = r"^(total|all\b|whole|denmark|entire|in all)"
+NA = {"gdp": "B1GQK", "cons": "P31S1MD", "gov": "P3S13D", "inv": "P51GD", "exp": "P6D", "imp": "P7K"}
+KIND = {"ip": "P51GD_N117", "build": "P51GD_N112", "mach": "P51GD_N11N", "homes": "P51GD_N111"}
 
-log_lines = []
-def log(text=""):
-    print(text, flush=True); log_lines.append(text)
+# table: (first period, values wanted per variable). Every variable is spelled out, so
+# nothing is summed or narrowed behind our back. The time variable is always "Tid".
+TABLES = {
+    "NKN1": ("2014K1", {"TRANSAKT": [*NA.values(), *KIND.values()], "PRISENHED": ["V_M", "LKV_M"], "SÆSON": ["Y"]}),
+    "LSK14": ("2010K1", {"BRANCHEDB2520": ["A-V"], "ENHED": ["ALS"]}),
+    "LSK12": ("2026K1", {"REGION": ["001"], "ENHED": ["ALS"], "SEKTOR": ["1040"]}),
+    "AUS07": ("2010M01", {"YD": ["TOT"], "SAESONFAK": ["9"]}),
+    "LBESK104": ("2018M01", {"SEKTOR": ["1000"]}),
+    "DNRENTD": (f"{dt.date.today() - dt.timedelta(days=400):%YM%mD%d}", {"INSTRUMENT": ["OFONAA"], "LAND": ["DK"], "OPGOER": ["E"]}),
+    "DNRNURI": ("2022M04", {"DATA": ["AL51EFFR"], "INDSEK": ["1400"], "VALUTA": ["DKK"], "LØBETID1": ["ALLE"],
+                            "RENTFIX": ["S10A", "5A", "M1A"], "LAANSTR": ["ALLE"]}),
+}
 
 def call(path, body=None, tries=3):
-    """GET, or POST when there is a body. Retries when the server is busy."""
+    """GET, or POST when there is a body. Waits and retries when the server is busy."""
     data = json.dumps(body).encode() if body is not None else None
     for n in range(tries):
         time.sleep(PAUSE)
-        req = urllib.request.Request(API + path, data, {"Content-Type": "application/json", "User-Agent": "fetch_danish_data.py (personal research)"})
+        req = urllib.request.Request(API + path, data, {"Content-Type": "application/json", "User-Agent": "Danish Economy Pulse (https://jvkramer.github.io/economy/)"})
         try:
-            with urllib.request.urlopen(req, timeout=90) as r:
-                return r.read().decode("utf-8-sig")
+            with urllib.request.urlopen(req, timeout=90) as r: return r.read().decode("utf-8-sig")
         except urllib.error.HTTPError as e:
-            if e.code in (429, 500, 502, 503, 504) and n < tries - 1:
-                time.sleep(10 * (n + 1)); continue
+            if e.code in (429, 500, 502, 503, 504) and n < tries - 1: time.sleep(10 * (n + 1)); continue
             raise RuntimeError(f"HTTP {e.code}: {e.read(400).decode('utf-8', 'replace').strip()}")
-        except (urllib.error.URLError, socket.timeout, ConnectionError) as e:
-            if isinstance(getattr(e, "reason", None), ssl.SSLCertVerificationError):
-                raise RuntimeError("Certificate check failed. On a Mac, run 'Install Certificates.command' in the Python folder under Applications, then try again.")
-            if n == tries - 1: raise RuntimeError(f"No answer: {getattr(e, 'reason', e)}")
+        except OSError as e:
+            why = getattr(e, "reason", e)
+            if isinstance(why, ssl.SSLCertVerificationError):
+                raise RuntimeError("Certificate check failed. On a Mac, run 'Install Certificates.command' in the Python folder.")
+            if n == tries - 1: raise ConnectionError(f"No answer: {why}")
             time.sleep(5 * (n + 1))
 
-def where(key):
-    """Split a table name into the address it is served from and its id there."""
-    for mark, folder in HOSTED.items():
-        if key.startswith(mark): return folder, key[len(mark):]
-    return "", key
+def periods(info, since):
+    return [x["id"] for v in info["variables"] if v.get("time") for x in v["values"] if x["id"] >= since]
 
-def has(pattern, *texts):
-    return any(re.search(pattern, t or "", re.I) for t in texts)
+def download(table, info):
+    """Rows as {(codes in the order of TABLES): {period: value}}."""
+    since, want = TABLES[table]
+    have = {v["id"]: {x["id"] for x in v["values"]} for v in info["variables"] if not v.get("time")}
+    if set(have) != set(want): raise ValueError(f"variables are now {sorted(have)}, expected {sorted(want)}")
+    gone = [f"{k}={c}" for k, codes in want.items() for c in codes if c not in have[k]]
+    if gone: raise ValueError("no longer in the table: " + ", ".join(gone))
+    body = {"table": table, "format": "CSV", "lang": "en", "valuePresentation": "Code",
+            "variables": [{"code": k, "values": v} for k, v in {**want, "Tid": periods(info, since)}.items()]}
+    out = {}
+    for r in csv.DictReader(io.StringIO(call("data", body)), delimiter=";"):
+        try: v = float(r["INDHOLD"])
+        except ValueError: v = None                       # ".." means not available
+        out.setdefault(tuple(r[k] for k in want), {})[r["TID"].replace("K", "-Q").replace("M", "-").replace("D", "-")] = v
+    if not out: raise ValueError("no rows came back")
+    return out
 
-def plan(info, keep, since):
-    """Choose values for each variable, then narrow the table until it is small enough."""
-    pick, optional = {}, {}
-    for v in info["variables"]:
-        vals = v["values"]
-        if v.get("time"):
-            years = [x["id"] for x in vals if re.match(r"\d{4}", x["id"]) and int(x["id"][:4]) >= since]
-            pick[v["id"]] = years or [x["id"] for x in vals][-120:]; tid = v["id"]; continue
-        for name, pat in keep.items():
-            if has(name, v["id"], v["text"]):
-                sel = [x["id"] for x in vals if has(pat, x["id"], x["text"])]
-                if sel: vals = [x for x in vals if x["id"] in sel]
-        pick[v["id"]] = [x["id"] for x in vals]
-        if len(vals) > 1:
-            optional[v["id"]] = [x["id"] for x in vals if has(TOTAL, x["text"])][:1] or (None if v.get("elimination") else False)
-    def cells():
-        n = 1
-        for s in pick.values(): n *= max(1, len(s))
-        return n
-    notes = []
-    while cells() > MAX_CELLS:
-        if int(pick[tid][0][:4]) < 2010:
-            pick[tid] = [p for p in pick[tid] if int(p[:4]) >= 2010] or pick[tid][-120:]; notes.append("from 2010"); continue
-        big = max((k for k, v in optional.items() if v is not False), key=lambda k: len(pick.get(k, [])), default=None)
-        if big is None:                           # nothing left to drop: keep the most recent periods
-            fit = MAX_CELLS * len(pick[tid]) // cells()
-            if fit < 12: raise RuntimeError(f"too large ({cells():,} cells)")
-            pick[tid] = pick[tid][-fit:]; notes.append(f"from {pick[tid][0]}"); break
-        total = optional.pop(big)
-        if total: pick[big] = total
-        else: del pick[big]                       # left out: StatBank then returns the total
-        notes.append(f"{big}: total only")
-    return pick, cells(), notes
+def line(table, d, since, updated, digits=None):
+    p = [x for x in sorted(d) if x >= since]
+    return record(table, p[0], [d[x] if digits is None or d[x] is None else round(d[x], digits) for x in p], updated)
 
-def fetch(table, keep, since):
-    folder, name = where(table)
-    info = json.loads(call(f"{folder}tableinfo/{name}?lang=en"))
-    write(f"meta/{table}.json", json.dumps(info, ensure_ascii=False, indent=1))
-    pick, n, notes = plan(info, keep, since)
-    text = call(folder + "data", {"table": name, "format": "CSV", "lang": "en", "valuePresentation": "Code",
-                         "variables": [{"code": k, "values": v} for k, v in pick.items()]})
-    rows = list(csv.reader(io.StringIO(text), delimiter=";"))
-    if len(rows) < 2: raise RuntimeError("no rows came back: " + text[:200])
-    write(f"data/{table}.csv", text)
-    return info, len(rows) - 1, notes
+# Each builder turns the rows of its tables into the series the page reads
+def accounts(R, upd):
+    d, u, out = R["NKN1"], upd["NKN1"], {}
+    real = lambda c: d[(c, "LKV_M", "Y")]
+    cash = lambda c: d[(c, "V_M", "Y")]
+    q = sorted(real("B1GQK"))
+    def growth(c, back): return {p: (real(c)[p] / real(c)[q[i - back]] - 1) * 100 for i, p in enumerate(q) if i >= back}
+    for k, c in NA.items():
+        out[f"{k}_qoq"] = line("NKN1", growth(c, 1), "2022-Q1", u, 1)
+        out[f"{k}_yoy"] = line("NKN1", growth(c, 4), "2022-Q1", u, 1)
+        out[f"cp_{k}"] = line("NKN1", cash(c), "2025-Q1", u)
+    for k in ("gdp", "cons", "gov"):                      # percent above the 2019 average
+        base = sum(real(NA[k])[f"2019-Q{i}"] for i in (1, 2, 3, 4)) / 4
+        out[f"{k}_2019"] = line("NKN1", {p: (v / base - 1) * 100 for p, v in real(NA[k]).items()}, "2019-Q1", u, 1)
+    year = lambda s, i: sum(s[p] for p in q[i - 3:i + 1])
+    for k, c in KIND.items():                             # percent of GDP over four quarters
+        out[f"inv_{k}"] = line("NKN1", {p: year(cash(c), i) / year(cash("B1GQK"), i) * 100 for i, p in enumerate(q) if i >= 3}, "2015-Q1", u, 2)
+        out[f"inv_{k}_yoy"] = line("NKN1", growth(c, 4), "2022-Q1", u, 1)
+    return out
 
-def write(name, text):
-    path = os.path.join(OUT, *name.split("/")); os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w", encoding="utf-8", newline="") as f: f.write(text)
+def vacancies(R, upd):
+    """Private sector throughout. From 2026 the total in LSK14 also counts public workplaces."""
+    old, new = R["LSK14"][("A-V", "ALS")], R["LSK12"][("001", "ALS", "1040")]
+    return {"vacancies": line("LSK12", {**{p: v for p, v in old.items() if p < "2026"}, **new}, "2010-Q1", upd["LSK12"])}
+
+def official_rate(R, upd):
+    d = {p: v for p, v in R["DNRENTD"][("OFONAA", "DK", "E")].items() if v is not None}
+    days = sorted(d); i = len(days) - 1
+    while i > 0 and d[days[i - 1]] == d[days[-1]]: i -= 1
+    return {"dn_deposit": record("DNRENTD", days[i], [d[days[-1]]], upd["DNRENTD"])}     # start = in force since
+
+def mortgages(R, upd):
+    get = lambda code: line("DNRNURI", R["DNRNURI"][("AL51EFFR", "1400", "DKK", "ALLE", code, "ALLE")], "2022-04", upd["DNRNURI"])
+    return {"mort_fixed": get("S10A"), "mort_5y": get("5A"), "mort_1y": get("M1A")}
+
+JOBS = [
+    (("NKN1",), accounts),
+    (("LSK14", "LSK12"), vacancies),
+    (("AUS07",), lambda R, u: {"unemployment": line("AUS07", R["AUS07"][("TOT", "9")], "2010-01", u["AUS07"])}),
+    (("LBESK104",), lambda R, u: {"employees": line("LBESK104", R["LBESK104"][("1000",)], "2018-01", u["LBESK104"])}),
+    (("DNRENTD",), official_rate),
+    (("DNRNURI",), mortgages),
+]
 
 def main():
-    args = sys.argv[1:]; only_new = "--new" in args; chosen = [a.upper() for a in args if not a.startswith("-")]
-    os.makedirs(OUT, exist_ok=True)
-    state_file = os.path.join(OUT, "state.json")
-    state = json.load(open(state_file)) if os.path.exists(state_file) else {}
-    log(f"Danish data, {dt.datetime.now():%Y-%m-%d %H:%M}, Python {sys.version.split()[0]} on {sys.platform}")
-    try:
-        cat = json.loads(call("tables?lang=en&format=JSON"))
-    except RuntimeError as e:
-        log(f"Could not reach StatBank. {e}"); return finish(1)
-    write("catalogue.json", json.dumps(cat, ensure_ascii=False))
-    by_id = {t["id"].upper(): t for t in cat}
-    log(f"StatBank answers: {len(cat)} tables, {sum(i.startswith('DN') for i in by_id)} from Danmarks Nationalbank")
-    for mark, folder in HOSTED.items():
+    every = "--all" in sys.argv
+    old = json.load(open(OUT, encoding="utf-8")) if os.path.exists(OUT) else {"tables": {}, "series": {}}
+    stamps, series = dict(old["tables"]), dict(old["series"])
+    changed = failed = 0
+    for tables, build in JOBS:
+        name = " and ".join(tables)
         try:
-            hosted = json.loads(call(folder + "tables?lang=en&format=JSON"))
-            write(f"catalogue_{mark.strip('_')}.json", json.dumps(hosted, ensure_ascii=False))
-            by_id.update({mark + t["id"].upper(): t for t in hosted})
-            log(f"Finans Danmark answers: {len(hosted)} tables")
-        except (RuntimeError, ValueError) as e:
-            log(f"  !!  Finans Danmark's tables could not be listed: {e}")
-    log()
-
-    jobs = []
-    if chosen:                                      # BM010 works as well as FD_BM010
-        jobs = [("Asked for", next((m + c for m in HOSTED if c not in by_id and m + c in by_id), c), {}, 1990) for c in chosen]
-    else:
-        for label, ids, title, keep, since in WANT:
-            found = [i for i in ids if i in by_id]
-            if not found and title:
-                hits = [t for t in cat if t.get("active", True) and has(title, t["text"])]
-                hits.sort(key=lambda t: str(t.get("updated")), reverse=True); found = [t["id"].upper() for t in hits[:4]]
-            if not found: log(f"  --  {label}: no such table (tried {', '.join(ids) or 'title search'})")
-            jobs += [(label, i, keep, since) for i in found]
-    good = bad = same = 0; done = set()
-    for label, table, keep, since in jobs:
-        if table in done: continue
-        done.add(table); stamp = str(by_id.get(table, {}).get("updated"))
-        have = os.path.exists(os.path.join(OUT, "data", table + ".csv"))
-        if only_new and have and state.get(table) == stamp: same += 1; continue
-        try:
-            info, n, notes = fetch(table, keep, since); state[table] = stamp; good += 1
-            log(f"  ok  {table:9} {n:>7,} rows  {label}: {info['text'][:70]}" + (f"  [{'; '.join(notes)}]" if notes else ""))
-        except Exception as e:
-            bad += 1; log(f"  !!  {table:9} {label}: {e}")
-    if not chosen:                                  # descriptions of the other tables from both, for later
-        for i in sorted(by_id):
-            if i.startswith(("DN", *HOSTED)) and not os.path.exists(os.path.join(OUT, "meta", i + ".json")):
-                try: write(f"meta/{i}.json", call("{}tableinfo/{}?lang=en".format(*where(i))))
-                except Exception as e: log(f"  !!  {i} description: {e}")
-    write("state.json", json.dumps(state, indent=1))
-    log(f"\nDone: {good} tables downloaded, {same} unchanged, {bad} failed.")
-    return finish(0 if good or same else 1)
-
-def finish(code):
-    write("report.txt", "\n".join(log_lines) + "\n")
-    path = OUT + ".zip"
-    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
-        for d, _, files in os.walk(OUT):
-            for f in files: p = os.path.join(d, f); z.write(p, os.path.relpath(p, HERE))
-    print(f"Packed into {path} ({os.path.getsize(path) / 1e6:.1f} MB). This is the file to send back.")
-    return code
+            info = {t: json.loads(call(f"tableinfo/{t}?lang=en")) for t in tables}
+            upd = {t: info[t]["updated"] for t in tables}
+            if not every and all(stamps.get(t) == upd[t] for t in tables): print(f"  same    {name}"); continue
+            new = build({t: download(t, info[t]) for t in tables}, upd)
+            for k, r in new.items():
+                if k != "dn_deposit": agree(r, series.get(k), 0.15 if k.startswith("mort") else None)
+            series.update(new); stamps.update(upd); changed += 1
+            print(f"  new     {name}, updated {min(upd.values())[:10]}")
+        except ConnectionError as e:
+            print(f"StatBank does not answer. {e}\nNothing was changed for {name} and the tables after it."); failed += 1; break
+        except Exception as e:                            # keep the old numbers of this table
+            failed += 1; print(f"  FAILED  {name}: {type(e).__name__}: {e}")
+    if changed:
+        tmp = OUT + ".tmp"
+        with open(tmp, "w", encoding="utf-8", newline="\n") as f:
+            f.write('{"tables":%s,"series":{\n' % json.dumps(stamps))
+            f.write(",\n".join(f"{json.dumps(k)}:{json.dumps(v, separators=(',', ':'))}" for k, v in series.items()) + "\n}}\n")
+        os.replace(tmp, OUT)
+        print("\nWrote economy/statbank.json. To publish:\n  git add ../statbank.json\n  git commit -m \"Economy: refresh StatBank data\"\n  git push")
+    else: print("\nNothing new, no file written.")
+    return 1 if failed else 0
 
 if __name__ == "__main__":
-    try: result = main()
-    except KeyboardInterrupt: result = 1; print("\nStopped.")
-    if os.name == "nt" and sys.stdin and sys.stdin.isatty() and len(sys.argv) == 1:
-        input("Press Enter to close.")
-    sys.exit(result)
+    sys.exit(main())

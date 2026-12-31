@@ -1,16 +1,5 @@
 {
- "registered_unemployment": {
-  "rate": 3.1, "year_ago": 2.9, "period": "Oct 2026", "updated": "2026-11-30",
-  "rows": [["Oct 2026", 3.1], ["Jul 2026", 3.1], ["Apr 2026", 3.0], ["Oct 2025", 2.9]],
-  "eu_measure": {"dk": 6.6, "ea": 6.6, "period": "Oct 2026"}
- },
- "employees": {
-  "month_pct": -0.04,
-  "year_pct": 0.7,
-  "period": "Oct 2026"
- },
  "rates": {
-  "dn_deposit": 2.35,
   "ecb_deposit": 2.75,
   "since": "18 Dec 2026"
  },
@@ -19,18 +8,6 @@
   "ten": 3.08,
   "slope": 0.21,
   "period": "23 Dec 2026"
- },
- "gdp_revision": {
-  "quarter": "2026-Q3",
-  "first_estimate": 0.8,
-  "qoq": {
-   "2026-Q1": 1.0,
-   "2026-Q2": 0.7,
-   "2026-Q3": 0.9
-  },
-  "yoy": 3.3,
-  "published": "22 Dec 2026",
-  "date": "2026-12-22"
  },
  "flats": {
   "start": "2021-Q4",
@@ -49,16 +26,6 @@
    "name": "Wage index, Q4"
   }
  ],
- "expect_regions": {
-  "period": "Aug and Sep 2026",
-  "rows": [
-   ["Capital Region", 4.8],
-   ["Zealand", 4.8],
-   ["Central Denmark", 4.2],
-   ["Southern Denmark", 3.8],
-   ["North Denmark", 3.0]
-  ]
- },
  "mortgage_table": {
   "period": "Oct 2026",
   "short_dk": 3.51,
@@ -70,16 +37,20 @@
   "value": 3.5,
   "period": "Oct 2026"
  },
- "expect_spending": {
-  "period": "Oct 2026",
-  "rows": [
-   ["Under 40", 5.9],
-   ["40 to 59", 2.9],
-   ["60 and over", 2.3]
-  ]
- },
  "expect_savings": {
   "value": 1.0,
   "period": "Oct 2026"
+ },
+ "eu_unemployment": {
+  "dk": 6.6,
+  "ea": 6.6,
+  "period": "Oct 2026"
+ },
+ "public_net": {
+  "net_assets_bn_dkk": 894.0,
+  "pct_of_gdp": 28.0,
+  "period": "2026-Q3",
+  "source": "Statistics Denmark, public net financial wealth, Q3 2026",
+  "url": "https://www.statbank.dk/OFF22"
  }
 }
