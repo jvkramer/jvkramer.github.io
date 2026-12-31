@@ -25,9 +25,24 @@
  ],
  "calendar": [
   {
+   "date": "2027-01-07",
+   "en": "Unemployment, November",
+   "da": "Ledighed, november"
+  },
+  {
    "date": "2027-01-11",
    "en": "Consumer prices, December",
    "da": "Forbrugerpriser, december"
+  },
+  {
+   "date": "2027-01-22",
+   "en": "Employment, November",
+   "da": "Lønmodtagere, november"
+  },
+  {
+   "date": "2027-02-22",
+   "en": "GDP, Q4",
+   "da": "BNP, 4. kvartal"
   },
   {
    "date": "2027-02-26",
