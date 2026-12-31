@@ -6,10 +6,10 @@ English. Static files, no build step.
 | File | What it does |
 |---|---|
 | `index.html` | The page: layout, chart code, wording rules |
-| `data.json` | Eurostat and ECB series, written by `update.py` |
+| `data.json` | Eurostat, ECB and IMF series, written by `update.py` |
 | `statbank.json` | Danish series, written by `home/fetch_danish_data.py` |
 | `national.json` | Figures kept by hand |
-| `update.py` | Downloads fresh Eurostat and ECB series (Python 3.9+, no packages) |
+| `update.py` | Downloads fresh Eurostat, ECB and IMF series (Python 3.9+, no packages) |
 | `home/` | Script that fetches StatBank data from a home computer, and a note of what else exists there |
 | `nowcast/` | GDP nowcast model and its test. Not used on the page |
 
@@ -54,6 +54,19 @@ missed home run never holds the page back.
 If StatBank numbers are late, keep the last ones with their date. Do not fall back to
 Eurostat where the definition differs, because it would change unnoticed.
 
+## As usual, as expected, and the forecasts
+
+`update.py` builds the two indexes (`INDEX` lists the 12 readings) and compares the IMF's newest
+forecast for the year with the one it made a year before. The method follows Econvitals'
+composite indicators, which are in the public domain. The IMF publishes in April and October,
+and the workflow picks up a new round by itself. Older rounds are kept under `imf` in
+`data.json` (this year and next, growth then inflation), so do not delete them. October 2011 is
+missing.
+
+The forecast tables are kept by hand in `national.json` under `forecasts`, newest first. Copy
+numbers only from the institution's own publication, and check that the table is Denmark's: the
+banks' reports cover all the Nordic countries. Move `years` forward each January.
+
 ## Charts that can hide
 
 Household saving, who saves and investment by industry stay hidden while their Eurostat
@@ -62,6 +75,7 @@ series are missing from `data.json`. The workflow log says why a series is missi
 ## Kept by hand in `national.json`
 
 - Danish bond yields
+- Forecasts from nine institutions
 - Flat and house prices per square metre (Finans Danmark, BM010)
 - The release calendar
 

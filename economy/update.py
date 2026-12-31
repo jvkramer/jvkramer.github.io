@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Refresh data.json from Eurostat and the ECB. Standard library only.
+"""Refresh data.json from Eurostat, the ECB and the IMF. Standard library only.
 
 Run:  python3 update.py
 A series that fails to download keeps its previous values, so one outage
 never blanks a chart. StatBank figures come from home/fetch_danish_data.py, and
 hand-kept ones live in national.json (see README).
 """
-import csv, datetime as dt, email.utils, json, os, sys, urllib.parse, urllib.request
+import csv, datetime as dt, email.utils, json, os, statistics, sys, urllib.parse, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "data.json")
@@ -71,6 +71,34 @@ SERIES = {
     "exp_infl_ea": ("ECB:CES", "M.Z18.ALL.T.C1120.NUM_VAR.WM", "2026-01"),            # median, next 12 months
 }
 
+# How unusual is the economy? Two indexes after Econvitals' composite indicators (public domain,
+# https://github.com/econvitals/replication/tree/main/measures/composite-indicators). Each reading is
+# compared with its own median and spread from 2013 to the year before, and capped at 4. The themes
+# on an index count equally, and so do the readings within a theme. -1 turns the sign.
+def dk(dataset, **filters): return (dataset, {**filters, "geo": "DK"}, "2013")
+def volume(item): return dk("namq_10_gdp", unit="CLV_PCH_SM", s_adj="SCA", na_item=item)
+def survey(code): return dk("ei_bsco_m", indic=code, s_adj="SA", unit="BAL")
+def prices(code): return dk("prc_hicp_minr", unit="RCH_A", coicop18=code)
+INDEX = {
+    "activity": (
+        {"registered unemployment": (-1, ("statbank.json", "unemployment", None)),
+         "employment": (1, dk("namq_10_pe", unit="PCH_SM_PER", s_adj="SCA", na_item="EMP_DC")),
+         "vacancy rate": (1, dk("jvs_q_r21", s_adj="NSA", nace_r2_1="B-O", sizeclas="TOTAL", indic_em="JVR"))},
+        {"GDP": (1, volume("B1GQ")), "household spending": (1, volume("P31_S14_S15")),
+         "retail sales": (1, dk("sts_trtu_m", indic_bt="VOL_SLS", nace_r2="G47", s_adj="CA", unit="PCH_SM")),
+         "consumer confidence": (1, survey("BS-CSMCI"))}),
+    "inflation": (
+        {"core": (1, prices("TOT_X_NRG_FOOD")), "services": (1, prices("SERV")),
+         "producer prices, consumer goods": (1, dk("sts_inppd_m", indic_bt="PRC_PRR_DOM", nace_r2="MIG_COG", s_adj="NSA", unit="PCH_SM"))},
+        {"hourly pay": (1, dk("lc_lci_r2_q", unit="PCH_SM", s_adj="CA", lcstruct="D11", nace_r2="B-S")),
+         "prices households expect": (1, survey("BS-PT-NY"))}),
+}
+SHOWN = 2022 * 12      # months are counted from year 0; the charts start in January 2022
+
+# The IMF's forecasts for Denmark, every April and October: this year and next, growth and inflation.
+# Older rounds stay in data.json under "imf" (from DBnomics and the IMF's archive)
+IMF = "https://api.imf.org/external/sdmx/3.0/data/dataflow/IMF.RES/WEO/+/DNK.NGDP_RPCH+PCPIPCH.A?dimensionAtObservation=TIME_PERIOD&attributes=all&measures=all"
+
 # Kept by hand in data.json: a few Danish yield curve points
 BY_HAND = ("slope_dk",)
 WHO = {"User-Agent": "The Rye Bread Economy (https://jvkramer.github.io/economy/)"}
@@ -105,6 +133,8 @@ def fetch_ecb(dataset, key, since):
     return record(dataset, at[0], [float(x["OBS_VALUE"]) for x in rows], updated)
 
 def fetch(dataset, filters, since):
+    if dataset == "statbank.json":
+        with open(os.path.join(HERE, dataset)) as f: return json.load(f)["series"][filters]
     if dataset.startswith("ECB:"): return fetch_ecb(dataset, filters, since)
     q = urllib.parse.urlencode({"format": "JSON", "lang": "EN", **filters, "sinceTimePeriod": since})
     with urllib.request.urlopen(f"{API}{dataset}?{q}", timeout=60) as r:
@@ -126,10 +156,64 @@ def agree(new, old, tol=None):
         raise ValueError(f"differs from the stored series by {gap:.2f}; check the selection")
     return new
 
-def save(series, fx):
+def against(value, history, centre=None):
+    """Distance from the usual, in standard deviations that a few extreme years cannot stretch."""
+    mid = statistics.median(history) if centre is None else centre
+    spread = 1.4826 * statistics.median(abs(x - mid) for x in history)
+    return max(-4.0, min(4.0, (value - mid) / spread))
+
+def index(themes):
+    """Monthly average of how unusual each reading is. A reading stands until the next one, for six months at most."""
+    scored, updated, latest = [], "", 0
+    for theme in themes:
+        scored.append([])
+        for sign, spec in theme.values():
+            r = fetch(*spec)
+            quarterly, year = "Q" in r["start"], int(r["start"][:4])
+            step, first = (3, int(r["start"][-1]) * 3 - 3) if quarterly else (1, int(r["start"][5:7]) - 1)
+            at = [(year * 12 + first + i * step, v) for i, v in enumerate(r["values"]) if v is not None]
+            z = {}
+            for m, v in at:
+                past = [x for k, x in at if 2013 <= k // 12 < m // 12]
+                if m >= SHOWN - 12: z[m] = sign * against(v, past)
+            scored[-1].append((step, z))
+            updated = max(updated, r["updated"])
+            if not quarterly: latest = max(latest, max(z))
+    values = []
+    for month in range(SHOWN, latest + 1):
+        parts = []
+        for theme in scored:
+            now = [z[max(k for k in z if k <= month)] for step, z in theme if any(month - 5 - step <= k <= month for k in z)]
+            if now: parts.append(statistics.mean(now))
+        values.append(round(statistics.mean(parts), 3))
+    return record("index", "2022-01", values, updated)
+
+def fetch_imf():
+    """The newest round, as {"2026-10": [growth this year, next year, inflation this year, next year]}."""
+    req = urllib.request.Request(IMF, headers={**WHO, "Accept": "application/vnd.sdmx.data+csv;version=2.0.0"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        rows = list(csv.DictReader(r.read().decode("utf-8-sig").splitlines()))
+    day, = {x["PUBLICATION_DATE"][:10] for x in rows}
+    year, month = int(day[:4]), int(day[5:7])
+    if month not in (4, 9, 10): raise ValueError(f"IMF: unexpected publication date {day}")
+    at = {(x["INDICATOR"], int(x["TIME_PERIOD"])): float(x["OBS_VALUE"]) for x in rows if x["OBS_VALUE"]}
+    return {f"{year}-{'04' if month == 4 else '10'}": [round(at[k, year + n], 2) for k in ("NGDP_RPCH", "PCPIPCH") for n in (0, 1)]}, day
+
+def surprise(rounds, i, day):
+    """This year's forecast minus the one made a year before, against how much it usually moves. 0 is as expected."""
+    moved = {}
+    for r in sorted(rounds):
+        before = f"{int(r[:4]) - 1}{r[4:]}"
+        if before in rounds: moved[r] = rounds[r][i] - rounds[before][i + 1]
+    values = {int(r[:4]) * 12 + int(r[5:]) - 1: against(v, [x for k, x in moved.items() if k[:4] < r[:4]], 0) for r, v in moved.items() if r > "2021"}
+    # The page starts in January 2022, when the round of October 2021 was the newest
+    values[SHOWN] = values[SHOWN - 3]
+    return record("WEO", "2022-01", [round(values[m], 3) if m in values else None for m in range(SHOWN, max(values) + 1)], day)
+
+def save(series, fx, imf):
     tmp = OUT + ".tmp"
     with open(tmp, "w") as f:
-        f.write('{"generated":"%s","fx":%s,"series":{\n' % (dt.date.today().isoformat(), json.dumps(fx)))
+        f.write('{"generated":"%s","fx":%s,"imf":%s,"series":{\n' % (dt.date.today().isoformat(), json.dumps(fx), json.dumps(imf, separators=(",", ":"))))
         f.write(",\n".join(f"{json.dumps(k)}:{json.dumps(v, separators=(',', ':'))}" for k, v in series.items()))
         f.write("\n}}\n")
     os.replace(tmp, OUT)
@@ -144,7 +228,7 @@ def latest_fx():
 def main():
     before = json.load(open(OUT)) if os.path.exists(OUT) else {"series": {}, "fx": None}
     old, fx = before["series"], before["fx"]
-    new, failed = {}, []
+    new, failed, imf = {}, [], before.get("imf", {})
     for key, spec in SERIES.items():
         try:
             new[key] = fetch(*spec); agree(new[key], old.get(key))
@@ -153,12 +237,24 @@ def main():
             if key in old: new[key] = old[key]; failed.append(key)
             else: new.pop(key, None)
     new.update({k: old[k] for k in BY_HAND if k in old})
+    for axis, themes in INDEX.items():
+        key = f"index_{axis}"
+        try: new[key] = agree(index(themes), old.get(key))
+        except Exception as e:
+            failed.append(key); print(f"FAILED {key}: {type(e).__name__}: {e}", flush=True)
+            if key in old: new[key] = old[key]
+    try:
+        newest, day = fetch_imf(); imf = dict(sorted({**imf, **newest}.items()))
+        new.update({f"surprise_{k}": surprise(imf, i, day) for k, i in (("growth", 0), ("inflation", 2))})
+    except Exception as e:
+        failed.append("imf"); print(f"FAILED imf: {type(e).__name__}: {e}", flush=True)
+        new.update({k: old[k] for k in ("surprise_growth", "surprise_inflation") if k in old})
     try: fx = latest_fx()
     except Exception as e: failed.append("fx"); print(f"FAILED fx: {e}")
     if not any(new[k] is not old.get(k) for k in new) and "fx" in failed:
         sys.exit("Nothing downloaded; data.json left as it was.")
-    if new != old or fx != before["fx"]: save(new, fx)
-    print(f"{len(failed)} of {len(SERIES) + 1} known series failed")
+    if new != old or fx != before["fx"] or imf != before.get("imf"): save(new, fx, imf)
+    print(f"{len(failed)} of {len(SERIES) + len(INDEX) + 2} known series failed")
     if failed: sys.exit(1)
 
 if __name__ == "__main__":
