@@ -1,6 +1,7 @@
 # Danish Economy Pulse
 
-One page of charts on the Danish economy, next to the euro area. Static files, no build step.
+One page of charts on the Danish economy, next to the euro area, in Danish (default) and
+English. Static files, no build step.
 
 | File | What it does |
 |---|---|
@@ -19,6 +20,27 @@ Actions > Economy data > Run workflow.
 
 To view the page locally, run `python3 -m http.server` in this folder and open http://localhost:8000.
 
+## Two languages
+
+Danish is the default. The DK/EN switch is at the top, the browser remembers the choice, and
+`?lang=en` or `?lang=da` in the address opens one of them directly.
+
+Every text in `index.html` holds both languages side by side, so change them together:
+
+- In the script: `T('English', 'Dansk')`.
+- In the markup: `<span lang="da">Dansk</span><span lang="en">English</span>`.
+
+Danish style: decimal comma, a hard space before % (`U` in the script), the comma before
+subordinate clauses, and Statistics Denmark's terms (bruttoledighed, ledige stillinger,
+privatforbrug, faste bruttoinvesteringer). Dates in `national.json` are codes such as
+`2026-10`, `2026-Q3` or `2026-12-23`; the page writes them out. Copied tables use semicolons
+and decimal commas in Danish, so Danish Excel reads them.
+
+## Layout
+
+Charts and tables in a row share four lines: heading, chart, source, numbers. A new item
+needs its heading and small print in one block (`figcaption` or `.cap`), or it breaks the line.
+
 ## StatBank
 
 StatBank Denmark does not answer cloud servers, so the workflow no longer asks it. Run
@@ -35,14 +57,12 @@ Eurostat where the definition differs, because it would change unnoticed.
 ## Charts that can hide
 
 Household saving, who saves and investment by industry stay hidden while their Eurostat
-series are missing from `data.json`. The net debt line falls back on the single figure in
-`national.json`. The workflow log says why a series is missing ("not available yet").
+series are missing from `data.json`. The workflow log says why a series is missing ("not available yet").
 
 ## Kept by hand in `national.json`
 
 - The ECB's rate, Danish bond yields, euro area mortgage rates and expected inflation (ECB)
 - The short Danish mortgage rate, until the first home run brings it
-- Net public wealth (Statistics Denmark), until Eurostat's series is in
 - The EU's unemployment measure, and the savings rate Danes expect
 - Flat and house prices per square metre (Finans Danmark, BM010)
 - The release calendar

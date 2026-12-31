@@ -1,17 +1,16 @@
 {
  "rates": {
-  "ecb_deposit": 2.75,
-  "since": "18 Dec 2026"
+  "ecb_deposit": 2.75
  },
  "curve_dk": {
   "two": 2.87,
   "ten": 3.08,
   "slope": 0.21,
-  "period": "23 Dec 2026"
+  "period": "2026-12-23"
  },
  "flats": {
   "start": "2021-Q4",
-  "updated": "Q3 2026",
+  "updated": "2026-Q3",
   "copenhagen": [49926, 51583, 52785, 48975, 45474, 46212, 47920, 49817, 50567, 49804, 52034, 52680, 54603, 57331, 60503, 64260, 68180, 73077, 74986, 74372],
   "denmark": [33533, 34411, 34892, 33588, 31442, 31568, 32541, 33507, 33932, 33274, 34453, 34772, 35367, 36754, 37790, 39416, 40867, 43360, 44954, 45485],
   "denmark_houses": [16528, 16747, 16883, 16439, 15709, 15678, 16025, 16178, 16163, 16486, 16885, 16958, 17232, 17445, 17910, 18058, 18390, 18666, 19401, 19696]
@@ -19,15 +18,17 @@
  "calendar": [
   {
    "date": "2027-01-11",
-   "name": "Consumer prices, December"
+   "en": "Consumer prices, December",
+   "da": "Forbrugerpriser, december"
   },
   {
    "date": "2027-02-26",
-   "name": "Wage index, Q4"
+   "en": "Wage index, Q4",
+   "da": "Lønindeks, 4. kvartal"
   }
  ],
  "mortgage_table": {
-  "period": "Oct 2026",
+  "period": "2026-10",
   "short_dk": 3.51,
   "ea_over10": 3.5,
   "ea_1to5": 3.72,
@@ -35,22 +36,15 @@
  },
  "ea_expected_inflation": {
   "value": 3.5,
-  "period": "Oct 2026"
+  "period": "2026-10"
  },
  "expect_savings": {
   "value": 1.0,
-  "period": "Oct 2026"
+  "period": "2026-10"
  },
  "eu_unemployment": {
   "dk": 6.6,
   "ea": 6.6,
-  "period": "Oct 2026"
- },
- "public_net": {
-  "net_assets_bn_dkk": 894.0,
-  "pct_of_gdp": 28.0,
-  "period": "2026-Q3",
-  "source": "Statistics Denmark, public net financial wealth, Q3 2026",
-  "url": "https://www.statbank.dk/OFF22"
+  "period": "2026-10"
  }
 }
