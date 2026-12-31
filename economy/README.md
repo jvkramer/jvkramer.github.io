@@ -113,8 +113,8 @@ the forecasters cover it, and leaves out forecasts more than a year old.
 
 ## Charts that can hide
 
-Household saving and who saves stay hidden while their Eurostat series are missing from
-`data.json`. The workflow log says why a series is missing ("not available yet").
+Household saving, saving by sector, the current account and the public balance stay hidden while
+their series are missing from `data.json`. The workflow log says why a series is missing ("not available yet").
 
 ## Kept by hand in `national.json`
 
@@ -142,6 +142,9 @@ disagree at first glance. Keep it that way when adding charts:
 - Investment by type: percent of GDP over four quarters, because single patent purchases swing a quarter.
 - Everything about investment is over GDP. Do not mix in shares of investment or growth rates: the
   parts then no longer add up to the investment line in "What drove GDP".
+- Current account, public balance and saving by sector: the latest four quarters added up, percent of GDP in
+  the same quarters (`four_quarters` in `update.py`). The public balance comes from the sector accounts, because
+  Eurostat's quarterly table on public finances has no Danish numbers for 2024 and 2025.
 - What drove GDP: contributions, with the last row making them add up.
 
 ## Free to reuse

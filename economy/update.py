@@ -55,6 +55,7 @@ SERIES = {
     "house_yoy": ("prc_hpi_q", {"unit": "RCH_A", "purchase": "TOTAL", "geo": "DK"}, "2019-Q1"),
     "house_yoy_ea": ("prc_hpi_q", {"unit": "RCH_A", "purchase": "TOTAL", "geo": "EA"}, "2019-Q1"),
     "confidence": ("ei_bsco_m", {"indic": "BS-CSMCI", "s_adj": "SA", "unit": "BAL", "geo": "DK"}, "2022-01"),
+    # The yearly current account and public balance: not on the page since 31 December 2026, kept like vacancies_ea
     "current_account": ("bop_gdp6_q", {"freq": "A", "unit": "PC_GDP", "s_adj": "NSA", "bop_item": "CA",
                         "stk_flow": "BAL", "partner": "WRL_REST", "geo": "DK"}, "2021"),
     "balance": ("gov_10dd_edpt1", {"unit": "PC_GDP", "sector": "S13", "na_item": "B9", "geo": "DK"}, "2015"),
@@ -62,11 +63,9 @@ SERIES = {
     "debt_ea": ("gov_10q_ggdebt", {"unit": "PC_GDP", "sector": "S13", "na_item": "GD", "geo": "EA20"}, "2019-Q4"),
     # Public financial assets minus debt, percent of GDP. Shown with the sign turned, as net debt
     "public_net": ("gov_10q_ggfa", {"unit": "PC_GDP", "sector": "S13", "na_item": "BF90", "finpos": "LIAB", "stk_flow": "STK", "sector2": "S1_S2", "co_nco": "CO", "geo": "DK"}, "2019-Q4"),
-    # Saving: households' rate, and gross saving of each part of the economy
+    # Households' saving rate
     **{f"save_{c}": ("nasq_10_ki", {"unit": "PC", "s_adj": "SCA", "na_item": "SRG_S14_S15", "sector": "S14_S15", "geo": g}, "2019-Q1")
        for c, g in (("dk", "DK"), ("ea", "EA21"))},
-    **{f"sav_{k}": ("nasa_10_nf_tr", {"unit": "CP_MNAC", "direct": "PAID", "na_item": "B8G", "sector": s, "geo": "DK"}, "2011")
-       for k, s in (("households", "S14_S15"), ("firms", "S11"), ("banks", "S12"), ("public", "S13"))},
     # Investment by type, to split its contribution to GDP growth (NKN1 has the growth rates)
     **{f"cp_inv_{k}": ("namq_10_an6", {"unit": "CP_MNAC", "s_adj": "SCA", "asset10": a, "geo": "DK"}, "2025-Q3")
        for k, a in {"ip": "N117G", "build": "N112G", "mach": "N11MG", "homes": "N111G"}.items()},
@@ -197,29 +196,56 @@ def index(themes):
         values.append(round(statistics.mean(parts), 3))
     return record("index", "2022-01", values, updated)
 
+def by_period(geo, dataset, since="2010-Q1", **filters):
+    """The date of the update and {(year, quarter or month from 0): value}."""
+    r = fetch(dataset, {**filters, "geo": geo}, since)
+    n, y = (4, int(r["start"][:4])) if "Q" in r["start"] else (12, int(r["start"][:4])); first = int(r["start"].split("-")[1].strip("Q")) - 1
+    return r["updated"], {(y + (first + i) // n, (first + i) % n): v for i, v in enumerate(r["values"]) if v is not None}
+
+def four_quarters(dataset, *sectors, **filters):
+    """A Danish flow over the latest four quarters, percent of GDP in the same quarters, from 2015. Sectors are
+    added up. For whole years this gives Eurostat's yearly figures. Stops if a quarter is missing in between."""
+    def read(name, **f):
+        updated, v = by_period("DK", name, "2014-Q2", **f)
+        return updated, {y * 4 + q: x for (y, q), x in v.items()}
+    gdp = read("namq_10_gdp", unit="CP_MNAC", s_adj="NSA", na_item="B1GQ")[1]
+    flows = [read(dataset, **filters, **({"sector": s} if s else {})) for s in sectors or (None,)]
+    kroner = (lambda f, q: f[q] / 100 * gdp[q]) if filters["unit"] == "PC_GDP" else (lambda f, q: f[q])
+    values = [round(sum(kroner(f, q) for _, f in flows for q in range(end - 3, end + 1)) / sum(gdp[q] for q in range(end - 3, end + 1)) * 100, 2)
+              for end in range(2015 * 4, min(max(gdp), *(max(f) for _, f in flows)) + 1)]
+    return record(dataset, "2015-Q1", values, max(u for u, _ in flows))
+
 def tightness(geo):
     """Vacancies per unemployed person, by quarter: the business economy and everyone who is looking for a job.
     Eurostat gives the number of vacancies for Denmark, but for the euro area only the rate. There the number
     is worked out from the rate and the employees in the same industries. Tried on Denmark, 2010 to 2026,
     that was within about 8% of the true number."""
-    def by_period(dataset, since="2010-Q1", **filters):
-        r = fetch(dataset, {**filters, "geo": geo}, since)
-        n, y = (4, int(r["start"][:4])) if "Q" in r["start"] else (12, int(r["start"][:4])); first = int(r["start"].split("-")[1].strip("Q")) - 1
-        return r["updated"], {(y + (first + i) // n, (first + i) % n): v for i, v in enumerate(r["values"]) if v is not None}
     jobs = {"s_adj": "SA", "nace_r2_1": "B-O", "sizeclas": "TOTAL"}
     if geo == "DK":
-        updated, vacant = by_period("jvs_q_r21", indic_em="JOBVAC", **jobs)
+        updated, vacant = by_period(geo, "jvs_q_r21", indic_em="JOBVAC", **jobs)
         vacant = {q: v / 1000 for q, v in vacant.items()}
     else:
-        updated, rate = by_period("jvs_q_r21", indic_em="JVR", **jobs)
-        staff = [by_period("namq_10_a10_e", nace_r2=n, na_item="SAL_DC", unit="THS_PER", s_adj="SCA")[1] for n in ("B-E", "F", "G-I", "J", "K", "L", "M_N")]
+        updated, rate = by_period(geo, "jvs_q_r21", indic_em="JVR", **jobs)
+        staff = [by_period(geo, "namq_10_a10_e", nace_r2=n, na_item="SAL_DC", unit="THS_PER", s_adj="SCA")[1] for n in ("B-E", "F", "G-I", "J", "K", "L", "M_N")]
         vacant = {q: v / (100 - v) * sum(s[q] for s in staff) for q, v in rate.items() if all(q in s for s in staff)}
-    seeking = by_period("une_rt_m", "2010-01", s_adj="SA", age="TOTAL", unit="THS_PER", sex="T")[1]
+    seeking = by_period(geo, "une_rt_m", "2010-01", s_adj="SA", age="TOTAL", unit="THS_PER", sex="T")[1]
     values, (y, q) = [], min(vacant)
     while (y, q) in vacant and all((y, q * 3 + m) in seeking for m in range(3)):
         values.append(round(vacant[y, q] / (sum(seeking[y, q * 3 + m] for m in range(3)) / 3), 3))
         y, q = y + (q + 1) // 4, (q + 1) % 4
     return record("jvs_q_r21", "{}-Q{}".format(min(vacant)[0], min(vacant)[1] + 1), values, updated)
+
+# Worked out from several series each: (how, tolerance for a changed definition)
+SECTORS = {"unit": "CP_MNAC", "s_adj": "NSA", "direct": "PAID"}
+MADE = {
+    "tight_dk": (lambda: tightness("DK"), 0.05), "tight_ea": (lambda: tightness("EA21"), 0.05),
+    "current_account_4q": (lambda: four_quarters("bop_gdp6_q", freq="Q", unit="PC_GDP", s_adj="NSA", bop_item="CA", stk_flow="BAL", partner="WRL_REST"), None),
+    # The sector accounts, because the quarterly table on public finances (gov_10q_ggnfa) lacks 2024 and 2025 for Denmark
+    "balance_4q": (lambda: four_quarters("nasq_10_nf_tr", "S13", na_item="B9", **SECTORS), None),
+    "sav_firms_4q": (lambda: four_quarters("nasq_10_nf_tr", "S11", "S12", na_item="B8G", **SECTORS), None),
+    "sav_households_4q": (lambda: four_quarters("nasq_10_nf_tr", "S14_S15", na_item="B8G", **SECTORS), None),
+    "sav_public_4q": (lambda: four_quarters("nasq_10_nf_tr", "S13", na_item="B8G", **SECTORS), None),
+}
 
 def outlook(date, gdp, prices):
     """One forecaster's row for the table, {"2026": 4.2, ...}. Refuses anything that does not look like a forecast for Denmark."""
@@ -289,8 +315,8 @@ def main():
         except Exception as e:
             failed.append(key); print(f"FAILED {key}: {type(e).__name__}: {e}", flush=True)
             if key in old: new[key] = old[key]
-    for key, geo in (("tight_dk", "DK"), ("tight_ea", "EA21")):
-        try: new[key] = agree(tightness(geo), old.get(key), 0.05)
+    for key, (make, tol) in MADE.items():
+        try: new[key] = agree(make(), old.get(key), tol)
         except Exception as e:
             failed.append(key); print(f"FAILED {key}: {type(e).__name__}: {e}", flush=True)
             if key in old: new[key] = old[key]
