@@ -56,7 +56,7 @@ Eurostat where the definition differs, because it would change unnoticed.
 
 ## Charts that can hide
 
-Harmonised unemployment, household saving, who saves and investment by industry stay hidden while their Eurostat
+Household saving, who saves and investment by industry stay hidden while their Eurostat
 series are missing from `data.json`. The workflow log says why a series is missing ("not available yet").
 
 ## Kept by hand in `national.json`
