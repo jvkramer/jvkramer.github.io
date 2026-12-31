@@ -51,7 +51,7 @@ disagree at first glance. Keep it that way when adding charts:
 
 - Growth: GDP, never value added. Growth without pharma is GDP minus pharma's value added.
 - Prices: the EU-harmonised index, not the national one.
-- Unemployment: the survey rate. The registered rate appears only in the note.
+- Unemployment: the Danish registered rate (AUS07). The EU survey rate appears only under Sources and method.
 - What drove GDP: contributions, with the last row making them add up.
 
 ## Sources and credit

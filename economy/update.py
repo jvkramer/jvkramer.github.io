@@ -33,8 +33,6 @@ SERIES = {
        for k, i in (("part", "ACT"),) for c, g in (("dk", "DK"), ("ea", "EA21"))},
     **{f"wages_{c}": ("lc_lci_r2_q", {"unit": "PCH_SM", "s_adj": "CA", "lcstruct": "D11", "nace_r2": "B-S", "geo": g}, "2019-Q4")
        for c, g in (("dk", "DK"), ("ea", "EA21"))},
-    **{f"unemp_{k}": ("une_rt_m", {"s_adj": "SA", "age": "TOTAL", "sex": "T", "unit": "PC_ACT", "geo": g}, "2022-01")
-       for k, g in (("dk", "DK"), ("ea", "EA21"))},
     "hicp": hicp("TOTAL"), "hicp_core": hicp("TOT_X_NRG_FOOD"), "hicp_food": hicp("FOOD"),
     "hicp_energy": hicp("NRG"), "hicp_services": hicp("SERV"),
     **{k: ("prc_hicp_minr", {"unit": "RCH_A", "coicop18": c, "geo": "EA"}, "2022-01")
