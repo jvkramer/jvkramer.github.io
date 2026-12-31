@@ -8,8 +8,8 @@ an ordinary connection: a home computer now, a Raspberry Pi later.
     python3 fetch_danish_data.py AUS07      only the tables named
 
 Python 3.8 or later, no packages, no key. The script writes `danish_data/` and
-`danish_data.zip` next to itself. Git keeps the folder, except the Finans Danmark
-files (`FD`), whose republishing terms are not settled, and ignores the zip. `report.txt` inside lists what
+`danish_data.zip` next to itself. Git keeps the folder
+and ignores the zip, which only repeats it. `report.txt` inside lists what
 worked and what did not.
 
 It covers Danmarks Nationalbank, Statistics Denmark and Finans Danmark (tables that
