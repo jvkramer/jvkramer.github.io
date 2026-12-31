@@ -67,6 +67,12 @@ missed home run never holds the page back.
 If StatBank numbers are late, keep the last ones with their date. Do not fall back to
 Eurostat where the definition differs, because it would change unnoticed.
 
+## Dropping or adding a series
+
+Browsers keep the page for ten minutes, so for a short while an old page can meet new data. When the
+page stops using a series, leave it in `data.json` for a day before removing it from `update.py`. A
+missing series should hide its own chart or box, not the section around it.
+
 ## As usual, as expected, and the forecasts
 
 As usual: `update.py` builds the two indexes (`INDEX` lists the 12 readings). The method follows
