@@ -26,7 +26,7 @@ html[lang=da] span[lang=en],html[lang=en] span[lang=da]{display:none}
 .g,.q{--gy:32px;display:grid;gap:0 48px;margin-bottom:calc(-1*var(--gy));grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))}
 .g>*,.q>*{display:grid;grid-template-rows:subgrid;grid-row:span 4;row-gap:0;padding-bottom:var(--gy)}.g>*>*{align-self:start}.g>[hidden]{display:none}
 .g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
-section{padding-block:36px;border-top:1px solid var(--line)}
+section{padding-block:36px;border-top:1px solid var(--line)}section~section{border-top:4px solid var(--dk);scroll-margin-top:-17px}main h2{color:var(--dk)}
 @media(max-width:350px){.kh,.kr{grid-template-columns:minmax(0,1fr) 78px 66px;gap:6px}.kr b{font-size:19px}th,td{padding-left:7px}}
 @media(max-width:560px){h2{font-size:22px}section{padding-block:26px}.g{--gy:22px}figure>svg{height:206px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}

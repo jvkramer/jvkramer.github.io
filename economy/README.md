@@ -42,6 +42,8 @@ and decimal commas in Danish, so Danish Excel reads them.
 Charts and tables in a row share four lines: heading, chart, source, numbers. A new item
 needs its heading and small print in one block (`figcaption` or `.cap`), or it breaks the line.
 
+Each section starts with a thick red line and a red heading; chart headings keep the text colour.
+
 Headings name the measure ("House prices") or ask a question. They do not state the finding: the
 numbers do that.
 
