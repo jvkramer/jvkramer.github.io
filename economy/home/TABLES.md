@@ -66,6 +66,17 @@ these until the page uses them. Look a table up at `https://www.statbank.dk/<tab
 | `DNUDERHV` | Lending survey, firms | 2008Q4 to 2026Q3 |
 | `DNVALM` | Exchange rates, monthly | 1970-01 to 2026-11 |
 
+## Expectations Survey, Danmarks Nationalbank
+
+Monthly from October 2024, in the bank's own StatBank (`https://api.statbank.dk/v1/s9/`).
+The page uses the answers of all persons from `DNNFU1`, `DNNFU2`, `DNNFU3` and `DNNFU5`. Not used:
+
+- `DNNFU4`: expected change in consumption, next 12 months and in 3 years
+- `DNNFU2`: expected inflation in 3 years (`QINFLATION6`)
+- `DNNFU3`: expected interest rate on a bank loan (`QRENTE2`)
+- `DNNFU5`: felt change in local house prices, past 12 months (`QBOLIG3`)
+- All five by age, sex, income and region (`DNPOPU`)
+
 ## Finans Danmark
 
 Prices per square metre, homes for sale and mortgage lending are in Finans Danmark's own

@@ -35,6 +35,8 @@ SERIES = {
     # Harmonised unemployment for the key figures, the measure that compares across countries
     **{f"une_{c}": ("une_rt_m", {"s_adj": "SA", "age": "TOTAL", "unit": "PC_ACT", "sex": "T", "geo": g}, "2026-01")
        for c, g in (("dk", "DK"), ("ea", "EA21"))},
+    # Vacancy rate in the business economy, not seasonally adjusted, like Statistics Denmark's rate
+    "vacancies_ea": ("jvs_q_r21", {"s_adj": "NSA", "nace_r2_1": "B-O", "sizeclas": "TOTAL", "indic_em": "JVR", "geo": "EA21"}, "2026-Q1"),
     **{f"wages_{c}": ("lc_lci_r2_q", {"unit": "PCH_SM", "s_adj": "CA", "lcstruct": "D11", "nace_r2": "B-S", "geo": g}, "2019-Q4")
        for c, g in (("dk", "DK"), ("ea", "EA21"))},
     "hicp": hicp("TOTAL"), "hicp_core": hicp("TOT_X_NRG_FOOD"), "hicp_food": hicp("FOOD"),
@@ -131,7 +133,7 @@ def main():
             print(f"{'FAILED ' if key in old else '::warning::not available yet: '}{key}: {type(e).__name__}: {e}", flush=True)
             if key in old: new[key] = old[key]; failed.append(key)
             else: new.pop(key, None)
-    new.update({k: v for k, v in old.items() if k.startswith(BY_HAND)})
+    new.update({k: v for k, v in old.items() if k.startswith(BY_HAND) and k not in SERIES})     # exp_qoq is exports
     try: fx = latest_fx()
     except Exception as e: failed.append("fx"); print(f"FAILED fx: {e}")
     if not any(new[k] is not old.get(k) for k in new) and "fx" in failed:

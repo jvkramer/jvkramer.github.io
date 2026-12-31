@@ -7,7 +7,7 @@
 Run it from the repository, on a connection in Denmark or a Danish VPN: StatBank does
 not answer GitHub's servers, nor a connection in Portugal. Needs Python 3.8+ and nothing else. No login or key.
 Per table it asks once for the description (small) and, if the table changed, once for
-exactly the values listed below: about 20 small requests in all, a second apart.
+exactly the values listed below: about 22 small requests in all, a second apart.
 Other tables that could be useful are listed in TABLES.md. Do not add one here before
 the page uses it.
 """
@@ -19,6 +19,7 @@ from update import agree, record              # same checks as for the Eurostat 
 
 OUT = os.path.join(os.path.dirname(HERE), "statbank.json")
 API = "https://api.statbank.dk/v1/"
+NB_BANK = "s9/"                 # Danmarks Nationalbank's own StatBank lives under this address
 PAUSE = 1.0
 
 NA = {"gdp": "B1GQK", "cons": "P31S1MD", "gov": "P3S13D", "inv": "P51GD", "exp": "P6D", "imp": "P7K"}
@@ -35,7 +36,13 @@ TABLES = {
     "DNRENTD": (f"{dt.date.today() - dt.timedelta(days=400):%YM%mD%d}", {"INSTRUMENT": ["OFONAA"], "LAND": ["DK"], "OPGOER": ["E"]}),
     "DNRNURI": ("2022M04", {"DATA": ["AL51EFFR"], "INDSEK": ["1400"], "VALUTA": ["DKK"], "LØBETID1": ["ALLE"],
                             "RENTFIX": ["S10A", "5A", "M1A"], "LAANSTR": ["ALLE"]}),
+    # Danmarks Nationalbank's Expectations Survey, all persons: P50 median, P25 and P75 the middle half
+    "DNNFU1": ("2024M10", {"DNINDIKATOR": ["QINDKOMST2"], "DATA": ["P50", "P25", "P75"], "DNPOPU": ["ALLE"]}),
+    "DNNFU2": ("2024M10", {"DNINDIKATOR": ["QINFLATION2", "QINFLATION4"], "DATA": ["P50"], "DNPOPU": ["ALLE"]}),
+    "DNNFU3": ("2024M10", {"DNINDIKATOR": ["QRENTE1"], "DATA": ["P50"], "DNPOPU": ["ALLE"]}),
+    "DNNFU5": ("2024M10", {"DNINDIKATOR": ["QBOLIG5"], "DATA": ["P50", "P25", "P75"], "DNPOPU": ["ALLE"]}),
 }
+def bank(table): return NB_BANK if table.startswith("DNNFU") else ""
 
 def call(path, body=None, tries=3):
     """GET, or POST when there is a body. Waits and retries when the server is busy."""
@@ -68,7 +75,7 @@ def download(table, info):
     body = {"table": table, "format": "CSV", "lang": "en", "valuePresentation": "Code",
             "variables": [{"code": k, "values": v} for k, v in {**want, "Tid": periods(info, since)}.items()]}
     out = {}
-    for r in csv.DictReader(io.StringIO(call("data", body)), delimiter=";"):
+    for r in csv.DictReader(io.StringIO(call(bank(table) + "data", body)), delimiter=";"):
         try: v = float(r["INDHOLD"])
         except ValueError: v = None                       # ".." means not available
         out.setdefault(tuple(r[k] for k in want), {})[r["TID"].replace("K", "-Q").replace("M", "-").replace("D", "-")] = v
@@ -114,6 +121,12 @@ def mortgages(R, upd):
     get = lambda code: line("DNRNURI", R["DNRNURI"][("AL51EFFR", "1400", "DKK", "ALLE", code, "ALLE")], "2022-04", upd["DNRNURI"])
     return {"mort_fixed": get("S10A"), "mort_5y": get("5A"), "mort_1y": get("M1A")}
 
+def survey(table, **keys):
+    """The page's name for each series, and the question and the statistic it holds."""
+    def build(R, upd):
+        return {k: line(table, R[table][(*code, "ALLE")], "2024-10", upd[table]) for k, code in keys.items()}
+    return (table,), build
+
 JOBS = [
     (("NKN1",), accounts),
     (("LSK14", "LSK12"), vacancies),
@@ -121,22 +134,28 @@ JOBS = [
     (("LBESK104",), lambda R, u: {"employees": line("LBESK104", R["LBESK104"][("1000",)], "2018-01", u["LBESK104"])}),
     (("DNRENTD",), official_rate),
     (("DNRNURI",), mortgages),
+    survey("DNNFU1", exp_pay=("QINDKOMST2", "P50"), exp_pay_lo=("QINDKOMST2", "P25"), exp_pay_hi=("QINDKOMST2", "P75")),
+    survey("DNNFU2", exp_infl=("QINFLATION4", "P50"), exp_perc=("QINFLATION2", "P50")),
+    survey("DNNFU3", exp_save=("QRENTE1", "P50")),
+    survey("DNNFU5", exp_house=("QBOLIG5", "P50"), exp_house_lo=("QBOLIG5", "P25"), exp_house_hi=("QBOLIG5", "P75")),
 ]
 
 def main():
     every = "--all" in sys.argv
     old = json.load(open(OUT, encoding="utf-8")) if os.path.exists(OUT) else {"tables": {}, "series": {}}
     stamps, series = dict(old["tables"]), dict(old["series"])
+    with open(os.path.join(os.path.dirname(HERE), "data.json"), encoding="utf-8") as f:   # first run: check against the values read off the bank's charts
+        by_eye = {k: v for k, v in json.load(f)["series"].items() if v.get("via")}
     changed = failed = 0
     for tables, build in JOBS:
         name = " and ".join(tables)
         try:
-            info = {t: json.loads(call(f"tableinfo/{t}?lang=en")) for t in tables}
+            info = {t: json.loads(call(f"{bank(t)}tableinfo/{t}?lang=en")) for t in tables}
             upd = {t: info[t]["updated"] for t in tables}
             if not every and all(stamps.get(t) == upd[t] for t in tables): print(f"  same    {name}"); continue
             new = build({t: download(t, info[t]) for t in tables}, upd)
             for k, r in new.items():
-                if k != "dn_deposit": agree(r, series.get(k), 0.15 if k.startswith("mort") else None)
+                if k != "dn_deposit": agree(r, series.get(k) or by_eye.get(k), 0.15 if k.startswith("mort") else None)
             series.update(new); stamps.update(upd); changed += 1
             print(f"  new     {name}, updated {min(upd.values())[:10]}")
         except ConnectionError as e:
