@@ -32,6 +32,9 @@ SERIES = {
        for k, i in (("gdp", "B1GQ"), ("cons", "P31_S14_S15"), ("gov", "P3_S13"), ("inv", "P51G"), ("exp", "P6"), ("imp", "P7"))},
     **{f"{k}_{c}": ("lfsi_emp_q", {"indic_em": i, "s_adj": "SA", "sex": "T", "age": "Y20-64", "unit": "PC_POP", "geo": g}, "2019-Q4")
        for k, i in (("part", "ACT"),) for c, g in (("dk", "DK"), ("ea", "EA21"))},
+    # Harmonised unemployment (EU Labour Force Survey), the measure that compares across countries
+    **{f"une_{c}": ("une_rt_m", {"s_adj": "SA", "age": "TOTAL", "unit": "PC_ACT", "sex": "T", "geo": g}, "2010-01")
+       for c, g in (("dk", "DK"), ("ea", "EA21"))},
     **{f"wages_{c}": ("lc_lci_r2_q", {"unit": "PCH_SM", "s_adj": "CA", "lcstruct": "D11", "nace_r2": "B-S", "geo": g}, "2019-Q4")
        for c, g in (("dk", "DK"), ("ea", "EA21"))},
     "hicp": hicp("TOTAL"), "hicp_core": hicp("TOT_X_NRG_FOOD"), "hicp_food": hicp("FOOD"),

@@ -56,13 +56,14 @@ Eurostat where the definition differs, because it would change unnoticed.
 
 ## Charts that can hide
 
-Household saving, who saves and investment by industry stay hidden while their Eurostat
+Harmonised unemployment, household saving, who saves and investment by industry stay hidden while their Eurostat
 series are missing from `data.json`. The workflow log says why a series is missing ("not available yet").
 
 ## Kept by hand in `national.json`
 
 - The ECB's rate, Danish bond yields, euro area mortgage rates and expected inflation (ECB)
-- The EU's unemployment measure, and the savings rate Danes expect
+- The savings rate Danes expect
+- Harmonised unemployment (`eu_unemployment`), used only until `une_dk` and `une_ea` are in `data.json`
 - Flat and house prices per square metre (Finans Danmark, BM010)
 - The release calendar
 
