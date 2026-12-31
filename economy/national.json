@@ -36,14 +36,5 @@
  "ea_expected_inflation": {
   "value": 3.5,
   "period": "2026-10"
- },
- "expect_savings": {
-  "value": 1.0,
-  "period": "2026-10"
- },
- "eu_unemployment": {
-  "dk": 6.6,
-  "ea": 6.6,
-  "period": "2026-10"
  }
 }

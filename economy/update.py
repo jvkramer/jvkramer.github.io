@@ -65,8 +65,8 @@ SERIES = {
        for k, n in (("total", "TOTAL"), ("pharma", "C21"), ("it", "J62_J63"), ("energy", "D"), ("transport", "H"))},
 }
 
-# Kept by hand: read off Danmarks Nationalbank's charts, and a few Danish yield curve points
-BY_HAND = ("exp_", "slope_dk")
+# Kept by hand in data.json: a few Danish yield curve points
+BY_HAND = ("slope_dk",)
 WHO = {"User-Agent": "The Rye Bread Economy (https://jvkramer.github.io/economy/)"}
 
 def record(dataset, start, values, updated):
@@ -133,7 +133,7 @@ def main():
             print(f"{'FAILED ' if key in old else '::warning::not available yet: '}{key}: {type(e).__name__}: {e}", flush=True)
             if key in old: new[key] = old[key]; failed.append(key)
             else: new.pop(key, None)
-    new.update({k: v for k, v in old.items() if k.startswith(BY_HAND) and k not in SERIES})     # exp_qoq is exports
+    new.update({k: old[k] for k in BY_HAND if k in old})
     try: fx = latest_fx()
     except Exception as e: failed.append("fx"); print(f"FAILED fx: {e}")
     if not any(new[k] is not old.get(k) for k in new) and "fx" in failed:

@@ -44,7 +44,7 @@ the number of vacancies by half without any change in the economy. The script us
 **The Expectations Survey** is not in StatBank's own catalogue but in Danmarks
 Nationalbank's separate bank, nationalbanken.statbank.dk. The API serves it under
 `https://api.statbank.dk/v1/s9/` (found on 31 December 2026 by asking for `DNNFU2` under one
-number after another). On its first run the script checks the survey against the values that
-had been read off the bank's charts, and refuses it if they do not match.
+number after another). The first run, the same day, matched the values that had been read off
+the bank's charts exactly, month by month.
 
 First full run against StatBank: 31 December 2026, all seven tables it then had.

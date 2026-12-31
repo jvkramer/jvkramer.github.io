@@ -62,13 +62,10 @@ series are missing from `data.json`. The workflow log says why a series is missi
 ## Kept by hand in `national.json`
 
 - The ECB's rate, Danish bond yields, euro area mortgage rates and expected inflation (ECB)
-- The savings rate Danes expect (`expect_savings`), used only until `exp_save` is in `statbank.json`
-- Harmonised unemployment (`eu_unemployment`), used only until `une_dk` and `une_ea` are in `data.json`
 - Flat and house prices per square metre (Finans Danmark, BM010)
 - The release calendar
 
-The Danish yield curve (`slope_dk`) is also kept by hand, in `data.json`. So are the Expectations
-Survey values read off the bank's charts (`exp_`), used only until the home script has fetched them.
+The Danish yield curve (`slope_dk`) is also kept by hand, in `data.json`.
 
 The page prints a date with each figure, so an old number is visible as old.
 

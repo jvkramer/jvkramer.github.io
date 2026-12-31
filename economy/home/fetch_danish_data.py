@@ -144,8 +144,6 @@ def main():
     every = "--all" in sys.argv
     old = json.load(open(OUT, encoding="utf-8")) if os.path.exists(OUT) else {"tables": {}, "series": {}}
     stamps, series = dict(old["tables"]), dict(old["series"])
-    with open(os.path.join(os.path.dirname(HERE), "data.json"), encoding="utf-8") as f:   # first run: check against the values read off the bank's charts
-        by_eye = {k: v for k, v in json.load(f)["series"].items() if v.get("via")}
     changed = failed = 0
     for tables, build in JOBS:
         name = " and ".join(tables)
@@ -155,7 +153,7 @@ def main():
             if not every and all(stamps.get(t) == upd[t] for t in tables): print(f"  same    {name}"); continue
             new = build({t: download(t, info[t]) for t in tables}, upd)
             for k, r in new.items():
-                if k != "dn_deposit": agree(r, series.get(k) or by_eye.get(k), 0.15 if k.startswith("mort") else None)
+                if k != "dn_deposit": agree(r, series.get(k), 0.15 if k.startswith("mort") else None)
             series.update(new); stamps.update(upd); changed += 1
             print(f"  new     {name}, updated {min(upd.values())[:10]}")
         except ConnectionError as e:
