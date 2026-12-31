@@ -1,0 +1,61 @@
+# Danish Economy Pulse
+
+One page of charts on the Danish economy, next to the euro area. Static files, no build step.
+
+| File | What it does |
+|---|---|
+| `index.html` | The page: layout, chart code, wording rules |
+| `data.json` | Chart series, written by `update.py` |
+| `national.json` | Figures kept by hand |
+| `update.py` | Downloads fresh series (Python 3.9+, no packages) |
+
+Live at https://jvkramer.github.io/economy/. The workflow
+`.github/workflows/economy-data.yml` runs `update.py` on weekdays and commits
+`data.json` when something changed. It can also be started by hand under
+Actions > Economy data > Run workflow.
+
+To view the page locally, run `python3 -m http.server` in this folder and open http://localhost:8000.
+
+## StatBank
+
+StatBank Denmark appears to refuse connections from cloud servers. If the
+workflow log shows warnings for these tables, run `python3 update.py` on your
+own computer about once a month and commit `data.json`.
+
+| Table | Used for |
+|---|---|
+| `DNRNURI` | Mortgage rates |
+| `DNRENTM` | Danish two- and ten-year yields, for a monthly yield curve |
+| `DNNFU1`, `DNNFU2`, `DNNFU5` | Danmarks Nationalbank's Expectations Survey |
+
+A new series replaces the stored one only if the two agree where they
+overlap. If a series fails, the old values stay and the log gives the reason. The selections are in `STATBANK` and `CURVE` in `update.py`.
+
+## Kept by hand in `national.json`
+
+- Registered unemployment and employees
+- Policy rates and Danish bond yields
+- Euro area mortgage rates and expected inflation (ECB), and the short Danish mortgage rate
+- Flat and house prices per square metre (Finans Danmark, BM010)
+- Survey answers by region and age, and the release calendar
+
+The page prints a date with each figure, so an old number is visible as old.
+
+`gdp_revision` replaces Eurostat's latest Danish GDP growth only while Eurostat
+still shows the earlier estimate. It switches itself off after that.
+
+## One number per topic
+
+Each topic uses a single definition across the whole page, so figures never
+disagree at first glance. Keep it that way when adding charts:
+
+- Growth: GDP, never value added. Growth without pharma is GDP minus pharma's value added.
+- Prices: the EU-harmonised index, not the national one.
+- Unemployment: the survey rate. The registered rate appears only in the note.
+- What drove GDP: contributions, with the last row making them add up.
+
+## Sources and credit
+
+Eurostat. Statistics Denmark and Danmarks Nationalbank (CC BY 4.0, credit required).
+Mortgage rate history via realkredit.ai (CC BY 4.0). Finans Danmark: check its
+terms before republishing the square-metre prices. ECB.
