@@ -47,7 +47,7 @@ Each section starts with a dark line and a dark heading. Red is kept for Denmark
 Chart colours always come in the same order: red, blue, gold, grey. The first or main series is red.
 The euro area is always grey, so grey is otherwise used only for a fourth series. The label at the end
 of a line has the line's colour (gold text is a darker gold, `--goldt`, so it can be read).
-The IMF's forecasts are bars, one pair per round, because nothing happens between rounds.
+The comparison with the IMF's forecast is a pair of bars per year, up or down from zero.
 
 Two charts show growth since 2019 with different end dates, so their headings state the end date.
 
@@ -69,9 +69,16 @@ Eurostat where the definition differs, because it would change unnoticed.
 
 ## As usual, as expected, and the forecasts
 
-`update.py` builds the two indexes (`INDEX` lists the 12 readings) and compares the IMF's newest
-forecast for the year with the one it made a year before. The method follows Econvitals'
-composite indicators, which are in the public domain. The IMF publishes in April and October,
+As usual: `update.py` builds the two indexes (`INDEX` lists the 12 readings). The method follows
+Econvitals' composite indicators, which are in the public domain.
+
+As expected: the page takes the outcome for each year (GDP growth and `hicp_year`, both Eurostat)
+minus the IMF's forecast from October the year before, in percentage points. Always compare a
+forecast with an outcome here, never with another forecast. A new year appears when Eurostat has it:
+inflation in January or February, growth a little later. How the IMF has changed its forecast for the current year is
+said in words above the forecast tables.
+
+The IMF publishes in April and October,
 and the workflow picks up a new round by itself. Older rounds are kept under `imf` in
 `data.json` (this year and next, growth then inflation), so do not delete them. October 2011 is
 missing.

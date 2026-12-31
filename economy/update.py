@@ -43,6 +43,7 @@ SERIES = {
        for c, g in (("dk", "DK"), ("ea", "EA21"))},
     "hicp": hicp("TOTAL"), "hicp_core": hicp("TOT_X_NRG_FOOD"), "hicp_food": hicp("FOOD"),
     "hicp_energy": hicp("NRG"), "hicp_services": hicp("SERV"),
+    "hicp_year": ("prc_hicp_ainr", {"unit": "RCH_A_AVG", "coicop18": "TOTAL", "geo": "DK"}, "2015"),   # whole years, to set against the forecasts
     **{k: ("prc_hicp_minr", {"unit": "RCH_A", "coicop18": c, "geo": "EA"}, "2022-01")
        for k, c in (("hicp_ea", "TOTAL"), ("hicp_core_ea", "TOT_X_NRG_FOOD"))},
     **{f"eur_{c.lower()}": ("ert_bil_eur_m", {"statinfo": "AVG", "unit": "NAC", "currency": c}, "2022-01") for c in ("DKK", "USD")},
@@ -163,9 +164,9 @@ def agree(new, old, tol=None):
         raise ValueError(f"differs from the stored series by {gap:.2f}; check the selection")
     return new
 
-def against(value, history, centre=None):
+def against(value, history):
     """Distance from the usual, in standard deviations that a few extreme years cannot stretch."""
-    mid = statistics.median(history) if centre is None else centre
+    mid = statistics.median(history)
     spread = 1.4826 * statistics.median(abs(x - mid) for x in history)
     return max(-4.0, min(4.0, (value - mid) / spread))
 
@@ -203,7 +204,7 @@ def outlook(date, gdp, prices):
     return {"date": date, "gdp": gdp, "prices": prices}
 
 def fetch_imf():
-    """The newest round, as {"2026-10": [growth this year, next year, inflation this year, next year]}, its day and its row."""
+    """The newest round, as {"2026-10": [growth this year, next year, inflation this year, next year]}, and its row."""
     req = urllib.request.Request(IMF, headers={**WHO, "Accept": "application/vnd.sdmx.data+csv;version=2.0.0"})
     with urllib.request.urlopen(req, timeout=60) as r:
         rows = list(csv.DictReader(r.read().decode("utf-8-sig").splitlines()))
@@ -213,7 +214,7 @@ def fetch_imf():
     at = {(x["INDICATOR"], int(x["TIME_PERIOD"])): float(x["OBS_VALUE"]) for x in rows if x["OBS_VALUE"]}
     name = f"{year}-{'04' if month == 4 else '10'}"
     row = outlook(name, *({y: v for (k, y), v in at.items() if k == code and y <= year + 2} for code in ("NGDP_RPCH", "PCPIPCH")))
-    return {name: [round(at[k, year + n], 2) for k in ("NGDP_RPCH", "PCPIPCH") for n in (0, 1)]}, day, row
+    return {name: [round(at[k, year + n], 2) for k in ("NGDP_RPCH", "PCPIPCH") for n in (0, 1)]}, row
 
 def fetch_oecd():
     rows = list(csv.DictReader(get(OECD + str(dt.date.today().year - 1)).splitlines()))
@@ -229,17 +230,6 @@ def fetch_commission():
     rows = [[re.sub(r"<[^>]+>", "", c).strip() for c in re.findall(r"<t[hd].*?</t[hd]>", r, re.S)] for r in re.findall(r"<tr.*?</tr>", table, re.S)]
     pick = lambda name: next({int(y): float(v) for y, v in zip(rows[0][1:], r[1:])} for r in rows if r[0].startswith(name))
     return outlook(f"{day:%Y-%m}", pick("GDP growth"), pick("Inflation"))
-
-def surprise(rounds, i, day):
-    """This year's forecast minus the one made a year before, against how much it usually moves. 0 is as expected."""
-    moved = {}
-    for r in sorted(rounds):
-        before = f"{int(r[:4]) - 1}{r[4:]}"
-        if before in rounds: moved[r] = rounds[r][i] - rounds[before][i + 1]
-    values = {int(r[:4]) * 12 + int(r[5:]) - 1: against(v, [x for k, x in moved.items() if k[:4] < r[:4]], 0) for r, v in moved.items() if r > "2021"}
-    # The page starts in January 2022, when the round of October 2021 was the newest
-    values[SHOWN] = values[SHOWN - 3]
-    return record("WEO", "2022-01", [round(values[m], 3) if m in values else None for m in range(SHOWN, max(values) + 1)], day)
 
 def save(series, fx, imf, forecasts):
     tmp = OUT + ".tmp"
@@ -275,11 +265,9 @@ def main():
             failed.append(key); print(f"FAILED {key}: {type(e).__name__}: {e}", flush=True)
             if key in old: new[key] = old[key]
     try:
-        newest, day, forecasts["imf"] = fetch_imf(); imf = dict(sorted({**imf, **newest}.items()))
-        new.update({f"surprise_{k}": surprise(imf, i, day) for k, i in (("growth", 0), ("inflation", 2))})
+        newest, forecasts["imf"] = fetch_imf(); imf = dict(sorted({**imf, **newest}.items()))
     except Exception as e:
         failed.append("imf"); print(f"FAILED imf: {type(e).__name__}: {e}", flush=True)
-        new.update({k: old[k] for k in ("surprise_growth", "surprise_inflation") if k in old})
     for who, read in (("oecd", fetch_oecd), ("commission", fetch_commission)):
         try: forecasts[who] = read()
         except Exception as e: failed.append(who); print(f"FAILED {who}: {type(e).__name__}: {e}", flush=True)
