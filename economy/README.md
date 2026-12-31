@@ -62,7 +62,6 @@ series are missing from `data.json`. The workflow log says why a series is missi
 ## Kept by hand in `national.json`
 
 - The ECB's rate, Danish bond yields, euro area mortgage rates and expected inflation (ECB)
-- The short Danish mortgage rate, until the first home run brings it
 - The EU's unemployment measure, and the savings rate Danes expect
 - Flat and house prices per square metre (Finans Danmark, BM010)
 - The release calendar
@@ -87,5 +86,4 @@ disagree at first glance. Keep it that way when adding charts:
 ## Sources and credit
 
 Eurostat. Statistics Denmark and Danmarks Nationalbank (CC BY 4.0, credit required).
-Mortgage rate history via realkredit.ai (CC BY 4.0), until the first home run. Finans Danmark: check its
-terms before republishing the square-metre prices. ECB.
+Finans Danmark: check its terms before republishing the square-metre prices. ECB.

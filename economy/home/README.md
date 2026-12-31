@@ -37,6 +37,4 @@ StatBank's own catalogue but in Danmarks Nationalbank's separate bank,
 nationalbanken.statbank.dk. The address of that bank's API is not known yet, so the
 page still uses values read off the bank's charts.
 
-Tested on a stand-in for StatBank built from a full download on 31 December 2026, except
-`DNRNURI`: that download lacked the split by type of loan. Until the first real run the
-page keeps the mortgage rates read from realkredit.ai.
+First full run against StatBank: 31 December 2026, all seven tables.

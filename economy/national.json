@@ -29,7 +29,6 @@
  ],
  "mortgage_table": {
   "period": "2026-10",
-  "short_dk": 3.51,
   "ea_over10": 3.5,
   "ea_1to5": 3.72,
   "ea_to1": 3.96
