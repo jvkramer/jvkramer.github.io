@@ -8,6 +8,8 @@ One page of charts on the Danish economy, next to the euro area. Static files, n
 | `data.json` | Chart series, written by `update.py` |
 | `national.json` | Figures kept by hand |
 | `update.py` | Downloads fresh series (Python 3.9+, no packages) |
+| `home/` | Script that fetches StatBank data from a home computer |
+| `nowcast/` | GDP nowcast model and its test. Not used on the page |
 
 Live at https://jvkramer.github.io/economy/. The workflow
 `.github/workflows/economy-data.yml` runs `update.py` on weekdays and commits
@@ -24,10 +26,16 @@ stored numbers are then kept. If the workflow log shows warnings for these table
 every day, run `python3 update.py` on your own computer about once a month and
 commit `data.json`.
 
+The plan is to move the Danish series to StatBank, fetched from home with
+`home/fetch_danish_data.py`, and to keep Eurostat for the euro area. Danish
+definitions then lead for inflation, wages and house prices, as they already do for
+unemployment. If StatBank numbers are late, keep the last ones with their date. Do
+not fall back to Eurostat, because the definition would change unnoticed.
+
 | Table | Used for |
 |---|---|
 | `DNRNURI` | Mortgage rates |
-| `DNRENTM` | Danish two- and ten-year yields, for a monthly yield curve |
+| `DNRENTM` | Meant for the yield curve, but it stopped carrying bond yields in 2012. To be replaced by the daily table `DNRENTD`; until then the Danish curve is kept by hand |
 | `DNNFU1`, `DNNFU2`, `DNNFU5` | Danmarks Nationalbank's Expectations Survey |
 
 A new series replaces the stored one only if the two agree where they

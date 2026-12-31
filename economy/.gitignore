@@ -1,0 +1,6 @@
+# Downloads and scratch files stay on the computer that made them.
+# Finans Danmark's terms for republishing are not settled, so never commit the raw download.
+home/danish_data/
+home/danish_data.zip
+nowcast/bt.pkl
+__pycache__/
