@@ -83,7 +83,19 @@ disagree at first glance. Keep it that way when adding charts:
 - Investment by type: shares over four quarters, because single patent purchases swing a quarter.
 - What drove GDP: contributions, with the last row making them add up.
 
-## Sources and credit
+## Free to reuse
 
-Eurostat. Statistics Denmark and Danmarks Nationalbank (CC BY 4.0, credit required).
-Finans Danmark: check its terms before republishing the square-metre prices. ECB.
+The numbers, calculations and charts are free to copy, share and adapt, also commercially,
+with credit: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). This covers the page
+and the files `data.json`, `statbank.json` and `national.json`. Credit the original source and
+Danish Economy Pulse (Pulsen på dansk økonomi), https://jvkramer.github.io/economy/.
+The code has no licence.
+
+The original figures follow their publishers' terms. All of them ask for credit:
+
+- Statistics Denmark: free, also commercially, as CC BY 4.0.
+- Eurostat: CC BY 4.0. Say so if you changed the figures.
+- ECB: free if the source is quoted and the figures are not changed.
+- Danmarks Nationalbank: name it as the source.
+- Finans Danmark: its other housing statistics are free to use with a clear source. Not
+  confirmed for the square-metre prices (Boligmarkedsstatistikken).
