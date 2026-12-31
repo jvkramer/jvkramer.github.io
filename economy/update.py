@@ -49,14 +49,14 @@ SERIES = {
     "debt_dk": ("gov_10q_ggdebt", {"unit": "PC_GDP", "sector": "S13", "na_item": "GD", "geo": "DK"}, "2019-Q4"),
     "debt_ea": ("gov_10q_ggdebt", {"unit": "PC_GDP", "sector": "S13", "na_item": "GD", "geo": "EA20"}, "2019-Q4"),
     # Public financial assets minus debt, percent of GDP. Shown with the sign turned, as net debt
-    "public_net": ("gov_10q_ggfa", {"unit": "PC_GDP", "sector": "S13", "na_item": "BF90", "geo": "DK"}, "2019-Q4"),
+    "public_net": ("gov_10q_ggfa", {"unit": "PC_GDP", "sector": "S13", "na_item": "BF90", "finpos": "LIAB", "geo": "DK"}, "2019-Q4"),
     # Saving: households' rate, and gross saving of each part of the economy
-    **{f"save_{c}": ("nasq_10_ki", {"unit": "PC", "s_adj": "SCA", "na_item": "SRG_S14_S15", "geo": g}, "2019-Q1")
+    **{f"save_{c}": ("nasq_10_ki", {"unit": "PC", "s_adj": "SCA", "na_item": "SRG_S14_S15", "sector": "S14_S15", "geo": g}, "2019-Q1")
        for c, g in (("dk", "DK"), ("ea", "EA21"))},
     **{f"sav_{k}": ("nasa_10_nf_tr", {"unit": "CP_MNAC", "direct": "PAID", "na_item": "B8G", "sector": s, "geo": "DK"}, "2011")
        for k, s in (("households", "S14_S15"), ("firms", "S11"), ("banks", "S12"), ("public", "S13"))},
     # Investment by industry, for each industry's share of the total
-    **{f"gfcf_{k}": ("nama_10_a64_p5", {"unit": "CP_MNAC", "asset10": "N11G", "nace_r2": n, "geo": "DK"}, "2015")
+    **{f"gfcf_{k}": ("nama_10_a64_p5", {"unit": "CP_MNAC", "na_item": "P51G", "asset10": "N11G", "nace_r2": n, "geo": "DK"}, "2015")
        for k, n in (("total", "TOTAL"), ("pharma", "C21"), ("it", "J62_J63"), ("energy", "D"), ("transport", "H"))},
 }
 
@@ -73,7 +73,7 @@ def parse(js, dataset):
     """JSON-stat cube in which every dimension except time has one member."""
     for name, size in zip(js["id"], js["size"]):
         if name != "time" and size != 1:
-            raise ValueError(f"{dataset}: '{name}' has {size} members, expected 1")
+            raise ValueError(f"{dataset}: '{name}' has {size} members, expected 1: {', '.join(js['dimension'][name]['category']['index'])}")
     index = js["dimension"]["time"]["category"]["index"]
     periods = sorted(index, key=index.get)
     values = [js["value"].get(str(index[p])) for p in periods]
