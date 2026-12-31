@@ -32,12 +32,11 @@ missed home run never holds the page back.
 If StatBank numbers are late, keep the last ones with their date. Do not fall back to
 Eurostat where the definition differs, because it would change unnoticed.
 
-## Charts that wait for their first data
+## Charts that can hide
 
-Household saving, who saves, investment by industry and the net debt line come from
-Eurostat series added on 31 December 2026, not yet tried against the live service. Each
-chart stays hidden until `update.py` has fetched its series. If one is still missing
-after a run, the workflow log says why ("not available yet").
+Household saving, who saves and investment by industry stay hidden while their Eurostat
+series are missing from `data.json`. The net debt line falls back on the single figure in
+`national.json`. The workflow log says why a series is missing ("not available yet").
 
 ## Kept by hand in `national.json`
 
