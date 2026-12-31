@@ -218,7 +218,7 @@ function page(D,N,B){
   tb('iv',['','2019','Now','On the year'],[...IK.map(([t,k])=>[t,p0(shr(k,i9)),p0(shr(k,iN)),ps(L(`inv_${k}_yoy`))]),['All investment','100%','100%',ps(iy)]],(i,r)=>i===r.length-1?'t':'');srcl('ivsrc','inv_ip',', own calculation');
   if(on('investment-industries','gfcf_total','gfcf_pharma')){const T=S.gfcf_total,y=P('gfcf_total'),a=y.findIndex(q=>q.y===2019),n=Math.min(T.values.length,S.gfcf_pharma.values.length)-1,sh=(k,i)=>S['gfcf_'+k].values[i]/T.values[i]*100,ph=[sh('pharma',a),sh('pharma',n)];
     $('iik').textContent=`Pharma makes ${p0(ph[1])} of all investment, ${same(...ph,0)?'the same as':(ph[1]>ph[0]?'up':'down')+' from '+p0(ph[0])} in 2019`;$('iis').textContent='Share of all investment, by the industry that invests';
-    tb('ii',['','2019',y[n].l],[['Pharma','pharma'],['IT services','it'],['Energy','energy'],['Transport and shipping','transport']].filter(([,k])=>S['gfcf_'+k]?.values[n]!=null).map(([t,k])=>[t,p0(sh(k,a)),p0(sh(k,n))]));srcl('iisrc','gfcf_total',', own calculation')}
+    tb('ii',['','2019',y[n].l],[['Pharma','pharma'],['IT services','it'],['Energy','energy'],['Transport and shipping','transport']].filter(([,k])=>S['gfcf_'+k]?.values[n]!=null).map(([t,k])=>[t,p0(sh(k,a)),p0(sh(k,n))]));srcl('iisrc','gfcf_total',', own calculation'+(y[n].y===2024?'. The 2024 total includes two large patents bought abroad':''))}
   // Labour market
   const pt=L('part_dk'),pe=L('part_ea'),uq=[];for(let i=0;i+2<un.length;i+=3)uq.push((un[i]+un[i+1]+un[i+2])/3);
   const unl=`Unemployment is ${pc(ue)}`+(same(ue,uz)?', the same as a year ago':`, ${ue>uz?'up':'down'} from ${pc(uz)} a year ago`);
