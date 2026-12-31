@@ -40,6 +40,10 @@ the number of vacancies by half without any change in the economy. The script us
 **Not solved: the Expectations Survey** (`DNNFU1` to `DNNFU5`). These tables are not in
 StatBank's own catalogue but in Danmarks Nationalbank's separate bank,
 nationalbanken.statbank.dk. The address of that bank's API is not known yet, so the
-page still uses values read off the bank's charts.
+page still uses values read off the bank's charts. The plain address
+(`api.statbank.dk/v1/tableinfo/DNNFU2`) gives an error. Finans Danmark's tables sit under
+a number, `/v1/s20/`, so these may too. `find_expectations.py` looks for it. Run it once, in
+Denmark or on a Danish VPN; it asks for table descriptions only (about 50 small requests at
+most) and stops when it finds them. Delete it once the address is known.
 
 First full run against StatBank: 31 December 2026, all seven tables.
