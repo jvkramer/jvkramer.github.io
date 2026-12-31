@@ -121,6 +121,7 @@ Each topic uses a single definition across the whole page, so figures never
 disagree at first glance. Keep it that way when adding charts:
 
 - Growth: GDP, never value added. Growth without pharma is GDP minus pharma's value added.
+- Other measures of growth: GDP comes first and is the same number as everywhere else. The GDP price index is left out on purpose: in Denmark it mostly follows export prices and would disagree with inflation.
 - Prices: the EU-harmonised index, not the national one.
 - Unemployment: the Danish registered rate (AUS07). The EU survey rate appears only under Sources and method.
 - Vacancies: the private sector only, because public workplaces joined the total in 2026.

@@ -30,6 +30,10 @@ SERIES = {
     **{f"gdpa_{s}": ("nama_10_gdp", {"unit": u, "na_item": "B1GQ", "geo": "DK"}, "2011")
        for s, u in (("cp", "CP_MNAC"), ("pyp", "PYP_MNAC"))},
     "gdpa_ea": ("nama_10_gdp", {"unit": "CLV_I20", "na_item": "B1GQ", "geo": "EA21"}, "2015"),
+    # Other measures of growth: population, households' real disposable income per person (index), output per hour
+    "people": ("namq_10_pe", {"unit": "THS_PER", "s_adj": "SCA", "na_item": "POP_NC", "geo": "DK"}, "2025-Q1"),
+    "income_person": ("nasq_10_ki", {"unit": "PC", "s_adj": "SCA", "na_item": "B6G_R_HAB_2010", "sector": "S14_S15", "geo": "DK"}, "2025-Q1"),
+    **{f"hourly_{s}": ("namq_10_lp_ulc", {"unit": u, "s_adj": "SCA", "na_item": "RLPR_HW", "geo": "DK"}, "2026-Q1") for s, u in (("qoq", "PCH_PRE"), ("yoy", "PCH_SM"))},
     **{f"cp_{k}": ("namq_10_gdp", {"unit": "CP_MNAC", "s_adj": "SCA", "na_item": i, "geo": "DK"}, "2025-Q3")
        for k, i in (("gdp", "B1GQ"), ("cons", "P31_S14_S15"), ("gov", "P3_S13"), ("inv", "P51G"), ("exp", "P6"), ("imp", "P7"))},
     **{f"{k}_{c}": ("lfsi_emp_q", {"indic_em": i, "s_adj": "SA", "sex": "T", "age": "Y20-64", "unit": "PC_POP", "geo": g}, "2019-Q4")
