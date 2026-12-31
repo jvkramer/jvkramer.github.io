@@ -62,7 +62,10 @@ SERIES = {
        for c, g in (("dk", "DK"), ("ea", "EA21"))},
     **{f"sav_{k}": ("nasa_10_nf_tr", {"unit": "CP_MNAC", "direct": "PAID", "na_item": "B8G", "sector": s, "geo": "DK"}, "2011")
        for k, s in (("households", "S14_S15"), ("firms", "S11"), ("banks", "S12"), ("public", "S13"))},
-    # Investment by industry, for each industry's share of the total
+    # Investment by type, to split its contribution to GDP growth (NKN1 has the growth rates)
+    **{f"cp_inv_{k}": ("namq_10_an6", {"unit": "CP_MNAC", "s_adj": "SCA", "asset10": a, "geo": "DK"}, "2025-Q3")
+       for k, a in {"ip": "N117G", "build": "N112G", "mach": "N11MG", "homes": "N111G"}.items()},
+    # Investment by industry, as a share of GDP
     **{f"gfcf_{k}": ("nama_10_a64_p5", {"unit": "CP_MNAC", "na_item": "P51G", "asset10": "N11G", "nace_r2": n, "geo": "DK"}, "2015")
        for k, n in (("total", "TOTAL"), ("pharma", "C21"), ("it", "J62_J63"), ("energy", "D"), ("transport", "H"))},
     # The ECB's own figures: (flow, series key, first month). No first month means the latest value only

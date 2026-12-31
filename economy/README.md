@@ -102,7 +102,9 @@ disagree at first glance. Keep it that way when adding charts:
 - Prices: the EU-harmonised index, not the national one.
 - Unemployment: the Danish registered rate (AUS07). The EU survey rate appears only under Sources and method.
 - Vacancies: the private sector only, because public workplaces joined the total in 2026.
-- Investment by type: shares over four quarters, because single patent purchases swing a quarter.
+- Investment by type: percent of GDP over four quarters, because single patent purchases swing a quarter.
+- Everything about investment is over GDP. Do not mix in shares of investment or growth rates: the
+  parts then no longer add up to the investment line in "What drove GDP".
 - What drove GDP: contributions, with the last row making them add up.
 
 ## Free to reuse
