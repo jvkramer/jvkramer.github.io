@@ -49,7 +49,7 @@ def call(path, body=None, tries=3):
     data = json.dumps(body).encode() if body is not None else None
     for n in range(tries):
         time.sleep(PAUSE)
-        req = urllib.request.Request(API + path, data, {"Content-Type": "application/json", "User-Agent": "Danish Economy Pulse (https://jvkramer.github.io/economy/)"})
+        req = urllib.request.Request(API + path, data, {"Content-Type": "application/json", "User-Agent": "The Rye Bread Economy (https://jvkramer.github.io/economy/)"})
         try:
             with urllib.request.urlopen(req, timeout=90) as r: return r.read().decode("utf-8-sig")
         except urllib.error.HTTPError as e:

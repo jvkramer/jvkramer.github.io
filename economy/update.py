@@ -67,7 +67,7 @@ SERIES = {
 
 # Kept by hand: read off Danmarks Nationalbank's charts, and a few Danish yield curve points
 BY_HAND = ("exp_", "slope_dk")
-WHO = {"User-Agent": "Danish Economy Pulse (https://jvkramer.github.io/economy/)"}
+WHO = {"User-Agent": "The Rye Bread Economy (https://jvkramer.github.io/economy/)"}
 
 def record(dataset, start, values, updated):
     while values and values[-1] is None:
