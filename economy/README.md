@@ -47,7 +47,7 @@ Each section starts with a dark line and a dark heading. Red is kept for Denmark
 Chart colours always come in the same order: red, blue, gold, grey. The first or main series is red.
 The euro area is always grey, so grey is otherwise used only for a fourth series. The label at the end
 of a line has the line's colour (gold text is a darker gold, `--goldt`, so it can be read).
-The IMF's forecasts are dots, one per round, because nothing happens between rounds.
+The IMF's forecasts are bars, one pair per round, because nothing happens between rounds.
 
 Two charts show growth since 2019 with different end dates, so their headings state the end date.
 

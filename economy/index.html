@@ -134,7 +134,7 @@ const alone=window.top===window,cx=document.createElement('canvas').getContext('
 
 function draw(fig,c){
   const svg=fig.querySelector('svg'),W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
-  const all=c.s.flatMap(s=>[...s.v,...(s.lo||[]),...(s.hi||[])]).filter(v=>v!=null),bar=c.bar,band=bar||c.dots||c.s.some(s=>s.bar),bars=c.s.filter(s=>bar||s.bar),rest=c.s.filter(s=>!bars.includes(s));
+  const all=c.s.flatMap(s=>[...s.v,...(s.lo||[]),...(s.hi||[])]).filter(v=>v!=null),bar=c.bar,band=bar||c.s.some(s=>s.bar),bars=c.s.filter(s=>bar||s.bar),rest=c.s.filter(s=>!bars.includes(s));
   let lo=Math.min(...all),hi=Math.max(...all);if(band||c.zero){lo=Math.min(0,lo);hi=Math.max(0,hi)}
   if(c.ref!=null){lo=Math.min(lo,c.ref);hi=Math.max(hi,c.ref)}
   const raw=(hi-lo)/4,p=10**Math.floor(Math.log10(raw)),st=[1,2,2.5,5,10].find(m=>m*p>=raw)*p;
@@ -149,17 +149,17 @@ function draw(fig,c){
       o+=`<path fill="${s.c}"${bar?'':' fill-opacity=".38"'} d="M${x},${a}V${b-u*r}Q${x},${b} ${x+r},${b}H${x+w-r}Q${x+w},${b} ${x+w},${b-u*r}V${a}Z"/>`}));
     if(bar&&m<2){const s=c.s[0],e=s.v.findLastIndex(v=>v!=null),v=s.v[e],f=(c.sign?sg:fx)(v,c.d),t=tw(f+c.u)<step?f+c.u:f;o+=`<text class="e" x="${Math.min(X(e),W-tw(t)/2-1)}" y="${v<0?Y(v)+15:Math.max(10,Y(v)-6)}" text-anchor="middle">${t}</text>`}}
   if(rest.length){const ends=[];
-    [...rest].reverse().forEach(s=>{let d='',pen=0,e=0,dots='';const nx=c.dots?(rest.indexOf(s)-(rest.length-1)/2)*9:0;   // dots side by side, so none is hidden
+    [...rest].reverse().forEach(s=>{let d='',pen=0,e=0,dots='';
       if(s.lo)o+=`<path fill="${s.c}" fill-opacity=".16" d="M${s.hi.map((v,i)=>X(i)+','+Y(v)).join('L')}L${s.lo.map((v,i)=>X(i)+','+Y(v)).reverse().join('L')}Z"/>`;
-      s.v.forEach((v,i)=>{if(v==null){pen=0;return}d+=(pen?'L':'M')+X(i).toFixed(1)+','+Y(v).toFixed(1);pen=1;e=i;if(c.dots||s.v[i-1]==null&&s.v[i+1]==null)dots+=`<circle cx="${X(i)+nx}" cy="${Y(v)}" r="5" fill="${s.c}" stroke="var(--panel)" stroke-width="2"/>`});
-      o+=c.dots?dots:`<path d="${d}" fill="none" stroke="${s.c}" stroke-width="${s.c==='var(--dk)'?2.75:2}" stroke-linejoin="round"/>${dots}<circle cx="${X(e)}" cy="${Y(s.v[e])}" r="4.5" fill="${s.c}" stroke="var(--panel)" stroke-width="2"/>`;
+      s.v.forEach((v,i)=>{if(v==null){pen=0;return}d+=(pen?'L':'M')+X(i).toFixed(1)+','+Y(v).toFixed(1);pen=1;e=i;if(s.v[i-1]==null&&s.v[i+1]==null)dots+=`<circle cx="${X(i)}" cy="${Y(v)}" r="5" fill="${s.c}" stroke="var(--panel)" stroke-width="2"/>`});
+      o+=`<path d="${d}" fill="none" stroke="${s.c}" stroke-width="${s.c==='var(--dk)'?2.75:2}" stroke-linejoin="round"/>${dots}<circle cx="${X(e)}" cy="${Y(s.v[e])}" r="4.5" fill="${s.c}" stroke="var(--panel)" stroke-width="2"/>`;
       ends.push({y:Y(s.v[e]),t:lab(s),c:s.c==='var(--gold)'?'var(--goldt)':s.c})});
     ends.sort((a,b)=>a.y-b.y);for(let i=1;i<ends.length;i++)ends[i].y=Math.max(ends[i].y,ends[i-1].y+17);
     const over=last(ends).y-(H-B);if(over>0)for(let i=ends.length-1,y=H-B;i>=0;i--,y-=17)ends[i].y=Math.min(ends[i].y,y);
     ends.forEach(e=>o+=`<text class="e" style="fill:${e.c}" x="${W-R+9}" y="${e.y+4}">${e.t}</text>`)}
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=o+'<line class="h" stroke="var(--rule)" visibility="hidden"/>';
   const tip=fig.querySelector('.tip'),hl=svg.querySelector('.h');
-  const show=i=>{i=Math.max(0,Math.min(n-1,i));fig.dataset.i=i;for(const[k,v]of Object.entries({x1:X(i),x2:X(i),y1:A,y2:H-B,visibility:band&&!c.dots?'hidden':'visible'}))hl.setAttribute(k,v);
+  const show=i=>{i=Math.max(0,Math.min(n-1,i));fig.dataset.i=i;for(const[k,v]of Object.entries({x1:X(i),x2:X(i),y1:A,y2:H-B,visibility:band?'hidden':'visible'}))hl.setAttribute(k,v);
     tip.innerHTML=c.p[i].l+c.s.filter(s=>s.v[i]!=null).map(s=>`<br><i style="--c:${s.c}"></i>${s.n} <b>${(c.sign?sg:fx)(s.v[i],c.d)}${c.u||''}</b>${s.lo?`<br>${T('Middle half','Midterste halvdel')} ${fx(s.lo[i],c.d)} ${T('to','til')} ${fx(s.hi[i],c.d)}${c.u}`:''}`).join('');tip.hidden=false;
     const w=tip.offsetWidth,g=band?step/2+2:12,x=X(i)+g;tip.style.left=Math.max(0,x+w>W?X(i)-g-w:x)+'px';tip.style.top=svg.getBoundingClientRect().top-fig.getBoundingClientRect().top+4+'px'};
   const hide=()=>{tip.hidden=true;hl.setAttribute('visibility','hidden')};
@@ -331,9 +331,9 @@ function page(D,N,B,first){
     $('ov').innerHTML=[[T('Compared with normal','I forhold til normalt'),box(ax,DK,pa,norm(pa),im)+box(ix,BL,pi,norm(pi),im)],[T('Compared with the IMF’s forecast','I forhold til IMF’s prognose'),box(T('Growth','Vækst'),DK,sa,expd(sa),was(g1,g0))+box(ix,BL,si,expd(si),was(c1,c0))]].map(([h,b])=>`<div><div class="cap"><h3>${h}</h3></div><div class="bx">${b}</div></div>`).join('');
     const unit=T('standard deviations','standardafvigelser'),est='https://ec.europa.eu/eurostat/',lines=(a,b,t)=>[s(t,a),s(ix,b,BL)],cap1=t=>t[0].toUpperCase()+t.slice(1);
     mount('versus-past',{p:ip,d:1,sign:1,zero:1,k:T('Activity and inflation against normal','Aktivitet og inflation i forhold til normalt'),t:cap1(unit)+T(' from normal since 2013',' fra det normale siden 2013'),s:lines(pad(V('index_activity'),n),pad(V('index_inflation'),n),ax),src:[{t:`Eurostat, ${day(S.index_activity.updated,'short')}`,u:est},{t:T('Statistics Denmark, AUS07','Danmarks Statistik, AUS07'),u:T('https://www.statbank.dk/','https://www.statistikbanken.dk/')+'AUS07'}],note:T('Own calculation after Econvitals','Egne beregninger efter Econvitals’ metode')});
-    // One dot per IMF round. January 2022 holds the round of October 2021
+    // One pair of bars per IMF round. January 2022 holds the round of October 2021
     const at=V('surprise_growth').flatMap((v,i)=>v==null?[]:[i]),rounds=k=>at.map(i=>V(k)[i]);
-    mount('versus-forecasts',{p:at.map(i=>({...(i?ip[i]:per('2021-10',1)[0]),first:i%12===3})),dots:1,d:1,sign:1,zero:1,k:T('Growth and inflation against the forecast','Vækst og inflation i forhold til prognosen'),t:T('The IMF’s forecast for the year against its forecast a year before, ','IMF’s skøn for året i forhold til skønnet et år før, ')+unit,s:lines(rounds('surprise_growth'),rounds('surprise_inflation'),T('Growth','Vækst')),src:[{t:`IMF, World Economic Outlook, ${pl(rl)}`,u:'https://data.imf.org/en/datasets/IMF.RES:WEO'}],note:T('One dot per forecast, April and October. Capped at ±4. Own calculation','Én prik pr. skøn, april og oktober. Højst ±4. Egne beregninger')});
+    mount('versus-forecasts',{p:at.map(i=>({...(i?ip[i]:per('2021-10',1)[0]),first:i%12===3})),bar:1,d:1,sign:1,zero:1,k:T('Growth and inflation against the forecast','Vækst og inflation i forhold til prognosen'),t:T('The IMF’s forecast for the year against its forecast a year before, ','IMF’s skøn for året i forhold til skønnet et år før, ')+unit,s:lines(rounds('surprise_growth'),rounds('surprise_inflation'),T('Growth','Vækst')),src:[{t:`IMF, World Economic Outlook, ${pl(rl)}`,u:'https://data.imf.org/en/datasets/IMF.RES:WEO'}],note:T('One pair of bars per forecast, April and October. Capped at ±4. Own calculation','Ét par søjler pr. skøn, april og oktober. Højst ±4. Egne beregninger')});
     // Rows marked auto get their numbers from data.json. A year is shown when at least half of the forecasters cover it
     const now=D.generated,rows=(Array.isArray(N.forecasts)?N.forecasts:[]).map(r=>r.auto?{...r,...(D.forecasts||{})[r.auto]}:r).filter(r=>r.gdp&&r.date.slice(0,4)*12+ +r.date.slice(5)>=now.slice(0,4)*12+ +now.slice(5,7)-12).sort((a,b)=>b.date.localeCompare(a.date)),y0=now.slice(0,4)-(now.slice(5,7)<'03'?1:0),
       F={rows,years:[0,1,2].map(i=>''+(y0+i)).filter(y=>rows.filter(r=>y in r.gdp).length*2>=rows.length&&rows.length)},med=k=>F.years.map(y=>{const a=rows.map(r=>r[k][y]).filter(v=>v!=null).sort((x,y)=>x-y),m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2});
