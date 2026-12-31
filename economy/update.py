@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Refresh data.json from Eurostat, the ECB and the IMF. Standard library only.
+"""Refresh data.json from Eurostat, the ECB, the IMF, the OECD and the European Commission.
+Standard library only.
 
 Run:  python3 update.py
 A series that fails to download keeps its previous values, so one outage
 never blanks a chart. StatBank figures come from home/fetch_danish_data.py, and
 hand-kept ones live in national.json (see README).
 """
-import csv, datetime as dt, email.utils, json, os, statistics, sys, urllib.parse, urllib.request
+import csv, datetime as dt, email.utils, json, os, re, statistics, sys, urllib.parse, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "data.json")
@@ -99,6 +100,9 @@ SHOWN = 2022 * 12      # months are counted from year 0; the charts start in Jan
 # Older rounds stay in data.json under "imf" (from DBnomics and the IMF's archive)
 IMF = "https://api.imf.org/external/sdmx/3.0/data/dataflow/IMF.RES/WEO/+/DNK.NGDP_RPCH+PCPIPCH.A?dimensionAtObservation=TIME_PERIOD&attributes=all&measures=all"
 
+OECD = "https://sdmx.oecd.org/public/rest/data/OECD.ECO.MAD,DSD_EO@DF_EO,/DNK.GDPV_ANNPCT+CPI_YTYPCT.A?format=csvfilewithlabels&startPeriod="
+COMMISSION = "https://economy-finance.ec.europa.eu/economic-surveillance-eu-member-states/country-pages-including-country-reports/denmark/economic-forecast-denmark_en"
+
 # Kept by hand in data.json: a few Danish yield curve points
 BY_HAND = ("slope_dk",)
 WHO = {"User-Agent": "The Rye Bread Economy (https://jvkramer.github.io/economy/)"}
@@ -188,8 +192,15 @@ def index(themes):
         values.append(round(statistics.mean(parts), 3))
     return record("index", "2022-01", values, updated)
 
+def outlook(date, gdp, prices):
+    """One forecaster's row for the table, {"2026": 4.2, ...}. Refuses anything that does not look like a forecast for Denmark."""
+    gdp, prices = ({str(y): round(v, 2) for y, v in sorted(x.items()) if y >= int(date[:4])} for x in (gdp, prices))
+    if date[:4] not in gdp or len(gdp) < 2 or gdp.keys() != prices.keys() or any(abs(v) > 15 for v in (*gdp.values(), *prices.values())):
+        raise ValueError(f"unexpected forecast: {date} {gdp} {prices}")
+    return {"date": date, "gdp": gdp, "prices": prices}
+
 def fetch_imf():
-    """The newest round, as {"2026-10": [growth this year, next year, inflation this year, next year]}."""
+    """The newest round, as {"2026-10": [growth this year, next year, inflation this year, next year]}, its day and its row."""
     req = urllib.request.Request(IMF, headers={**WHO, "Accept": "application/vnd.sdmx.data+csv;version=2.0.0"})
     with urllib.request.urlopen(req, timeout=60) as r:
         rows = list(csv.DictReader(r.read().decode("utf-8-sig").splitlines()))
@@ -197,7 +208,24 @@ def fetch_imf():
     year, month = int(day[:4]), int(day[5:7])
     if month not in (4, 9, 10): raise ValueError(f"IMF: unexpected publication date {day}")
     at = {(x["INDICATOR"], int(x["TIME_PERIOD"])): float(x["OBS_VALUE"]) for x in rows if x["OBS_VALUE"]}
-    return {f"{year}-{'04' if month == 4 else '10'}": [round(at[k, year + n], 2) for k in ("NGDP_RPCH", "PCPIPCH") for n in (0, 1)]}, day
+    name = f"{year}-{'04' if month == 4 else '10'}"
+    row = outlook(name, *({y: v for (k, y), v in at.items() if k == code and y <= year + 2} for code in ("NGDP_RPCH", "PCPIPCH")))
+    return {name: [round(at[k, year + n], 2) for k in ("NGDP_RPCH", "PCPIPCH") for n in (0, 1)]}, day, row
+
+def fetch_oecd():
+    rows = list(csv.DictReader(get(OECD + str(dt.date.today().year - 1)).splitlines()))
+    name, = {x["STRUCTURE_NAME"] for x in rows}
+    n = int(re.fullmatch(r"Economic Outlook No (\d+)", name)[1])       # No 120 is December 2026, No 121 June 2027
+    return outlook(f"{2026 - (120 - n) // 2}-{'06' if n % 2 else '12'}",
+                   *({int(x["TIME_PERIOD"]): float(x["OBS_VALUE"]) for x in rows if x["MEASURE"] == m and x["OBS_VALUE"]} for m in ("GDPV_ANNPCT", "CPI_YTYPCT")))
+
+def fetch_commission():
+    page = get(COMMISSION)
+    day = dt.datetime.strptime(re.search(r'page-header__meta-item">\s*(\d+ [A-Z][a-z]+ \d{4})', page)[1], "%d %B %Y")
+    table = next(t for t in re.findall(r"<table.*?</table>", page, re.S) if "GDP growth" in t)
+    rows = [[re.sub(r"<[^>]+>", "", c).strip() for c in re.findall(r"<t[hd].*?</t[hd]>", r, re.S)] for r in re.findall(r"<tr.*?</tr>", table, re.S)]
+    pick = lambda name: next({int(y): float(v) for y, v in zip(rows[0][1:], r[1:])} for r in rows if r[0].startswith(name))
+    return outlook(f"{day:%Y-%m}", pick("GDP growth"), pick("Inflation"))
 
 def surprise(rounds, i, day):
     """This year's forecast minus the one made a year before, against how much it usually moves. 0 is as expected."""
@@ -210,10 +238,10 @@ def surprise(rounds, i, day):
     values[SHOWN] = values[SHOWN - 3]
     return record("WEO", "2022-01", [round(values[m], 3) if m in values else None for m in range(SHOWN, max(values) + 1)], day)
 
-def save(series, fx, imf):
+def save(series, fx, imf, forecasts):
     tmp = OUT + ".tmp"
     with open(tmp, "w") as f:
-        f.write('{"generated":"%s","fx":%s,"imf":%s,"series":{\n' % (dt.date.today().isoformat(), json.dumps(fx), json.dumps(imf, separators=(",", ":"))))
+        f.write('{"generated":"%s","fx":%s,"imf":%s,"forecasts":%s,"series":{\n' % (dt.date.today().isoformat(), json.dumps(fx), *(json.dumps(x, separators=(",", ":")) for x in (imf, forecasts))))
         f.write(",\n".join(f"{json.dumps(k)}:{json.dumps(v, separators=(',', ':'))}" for k, v in series.items()))
         f.write("\n}}\n")
     os.replace(tmp, OUT)
@@ -228,7 +256,7 @@ def latest_fx():
 def main():
     before = json.load(open(OUT)) if os.path.exists(OUT) else {"series": {}, "fx": None}
     old, fx = before["series"], before["fx"]
-    new, failed, imf = {}, [], before.get("imf", {})
+    new, failed, imf, forecasts = {}, [], before.get("imf", {}), dict(before.get("forecasts", {}))
     for key, spec in SERIES.items():
         try:
             new[key] = fetch(*spec); agree(new[key], old.get(key))
@@ -244,17 +272,20 @@ def main():
             failed.append(key); print(f"FAILED {key}: {type(e).__name__}: {e}", flush=True)
             if key in old: new[key] = old[key]
     try:
-        newest, day = fetch_imf(); imf = dict(sorted({**imf, **newest}.items()))
+        newest, day, forecasts["imf"] = fetch_imf(); imf = dict(sorted({**imf, **newest}.items()))
         new.update({f"surprise_{k}": surprise(imf, i, day) for k, i in (("growth", 0), ("inflation", 2))})
     except Exception as e:
         failed.append("imf"); print(f"FAILED imf: {type(e).__name__}: {e}", flush=True)
         new.update({k: old[k] for k in ("surprise_growth", "surprise_inflation") if k in old})
+    for who, read in (("oecd", fetch_oecd), ("commission", fetch_commission)):
+        try: forecasts[who] = read()
+        except Exception as e: failed.append(who); print(f"FAILED {who}: {type(e).__name__}: {e}", flush=True)
     try: fx = latest_fx()
     except Exception as e: failed.append("fx"); print(f"FAILED fx: {e}")
     if not any(new[k] is not old.get(k) for k in new) and "fx" in failed:
         sys.exit("Nothing downloaded; data.json left as it was.")
-    if new != old or fx != before["fx"] or imf != before.get("imf"): save(new, fx, imf)
-    print(f"{len(failed)} of {len(SERIES) + len(INDEX) + 2} known series failed")
+    if new != old or fx != before["fx"] or imf != before.get("imf") or forecasts != before.get("forecasts"): save(new, fx, imf, forecasts)
+    print(f"{len(failed)} of {len(SERIES) + len(INDEX) + 4} known series failed")
     if failed: sys.exit(1)
 
 if __name__ == "__main__":

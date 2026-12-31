@@ -6,10 +6,11 @@ English. Static files, no build step.
 | File | What it does |
 |---|---|
 | `index.html` | The page: layout, chart code, wording rules |
-| `data.json` | Eurostat, ECB and IMF series, written by `update.py` |
+| `data.json` | Eurostat, ECB and IMF series and three forecasts, written by `update.py` |
 | `statbank.json` | Danish series, written by `home/fetch_danish_data.py` |
 | `national.json` | Figures kept by hand |
-| `update.py` | Downloads fresh Eurostat, ECB and IMF series (Python 3.9+, no packages) |
+| `update.py` | Downloads fresh series and the IMF, OECD and Commission forecasts (Python 3.9+, no packages) |
+| `check_forecasts.py` | Checks a change to the other six forecasts before it is published |
 | `home/` | Script that fetches StatBank data from a home computer, and a note of what else exists there |
 | `nowcast/` | GDP nowcast model and its test. Not used on the page |
 
@@ -63,9 +64,15 @@ and the workflow picks up a new round by itself. Older rounds are kept under `im
 `data.json` (this year and next, growth then inflation), so do not delete them. October 2011 is
 missing.
 
-The forecast tables are kept by hand in `national.json` under `forecasts`, newest first. Copy
-numbers only from the institution's own publication, and check that the table is Denmark's: the
-banks' reports cover all the Nordic countries. Move `years` forward each January.
+The forecast list has nine rows in `national.json` under `forecasts`. Rows marked `auto` (IMF,
+OECD, European Commission) get their numbers from `update.py`. The other six publish reports, not
+data. Copy numbers only from the institution's own publication, and check that the table is
+Denmark's: the banks' reports cover all the Nordic countries, and Danske Bank's table is a
+picture. Then run `python3 economy/check_forecasts.py`, which compares with `origin/main` and
+stops at anything odd.
+
+The page sorts the rows, moves the years forward each March, shows a year when at least half of
+the forecasters cover it, and leaves out forecasts more than a year old.
 
 ## Charts that can hide
 
@@ -75,7 +82,7 @@ series are missing from `data.json`. The workflow log says why a series is missi
 ## Kept by hand in `national.json`
 
 - Danish bond yields
-- Forecasts from nine institutions
+- Forecasts from six of the nine institutions
 - Flat and house prices per square metre (Finans Danmark, BM010)
 - The release calendar
 

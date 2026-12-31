@@ -15,31 +15,31 @@
 --dk:light-dark(#901a1e,#de5a5f);--ea:light-dark(#666,#a3a3a3);--gold:light-dark(#b98a12,#c4942b);--blue:light-dark(#1f6aa5,#5b9bd0);--rule:light-dark(#8d8a88,#807d7b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}html{scroll-padding-top:64px;scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
 .w{max-width:1240px;margin:auto;padding-inline:16px}
 h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.15;margin:0;text-wrap:balance}
-h2{font-size:30px;font-weight:800;margin-bottom:8px}h2+.g,h2+.k,h2+.q{margin-top:22px}h3{font-size:19px;font-weight:700}p{margin:0}
+h2{font-size:25px;font-weight:800;margin-bottom:6px}h2+.g,h2+.k,h2+.q{margin-top:16px}h3{font-size:17px;font-weight:700}p{margin:0}
 a{color:inherit;text-underline-offset:3px}:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.s{color:var(--soft);font-size:14px}.n{font-variant-numeric:tabular-nums}.in{max-width:70ch;margin-bottom:24px}
+.s{color:var(--soft);font-size:13.5px}.n{font-variant-numeric:tabular-nums}.in{max-width:70ch;margin-bottom:24px}
 html[lang=da] span[lang=en],html[lang=en] span[lang=da]{display:none}
 /* Items in a row share the same lines (heading, chart, source, numbers), so charts start level whatever the heading length */
-.g,.q{--gy:44px;display:grid;gap:0 48px;margin-bottom:calc(-1*var(--gy));grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))}
+.g,.q{--gy:32px;display:grid;gap:0 48px;margin-bottom:calc(-1*var(--gy));grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))}
 .g>*,.q>*{display:grid;grid-template-rows:subgrid;grid-row:span 4;row-gap:0;padding-bottom:var(--gy)}.g>*>*{align-self:start}.g>[hidden]{display:none}
 .g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
-section{padding-block:48px;border-top:1px solid var(--line)}
-@media(max-width:350px){.kh,.kr{grid-template-columns:minmax(0,1fr) 78px 66px;gap:6px}.kr b{font-size:21px}th,td{padding-left:7px}}
-@media(max-width:560px){h2{font-size:26px}section{padding-block:36px}.g{--gy:40px}}
+section{padding-block:36px;border-top:1px solid var(--line)}
+@media(max-width:350px){.kh,.kr{grid-template-columns:minmax(0,1fr) 78px 66px;gap:6px}.kr b{font-size:19px}th,td{padding-left:7px}}
+@media(max-width:560px){h2{font-size:22px}section{padding-block:26px}.g{--gy:22px}figure>svg{height:206px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style></head><body>
 <style>
-.top{background:var(--band);color:#fff}.hero{padding-block:26px 30px}
+.top{background:var(--band);color:#fff}.hero{padding-block:20px 22px}
 .brand{font-weight:700;margin-bottom:10px;display:flex;flex-wrap:wrap;align-items:center;gap:0 20px}.brand>span:first-child{margin-right:auto}.brand a{font-weight:500}
-.lang{display:flex;margin-right:-10px}.lang button{border:0;padding:0 10px;color:#fff;--rule:#fff}.lang button:hover{background:none;text-decoration:underline}.lang button[aria-pressed=true]{font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}.lang button+button{border-left:1px solid #fff6;border-radius:0;min-height:0;height:18px;align-self:center;position:relative}.lang button+button::after{content:"";position:absolute;inset:-13px 0}h1{font-size:clamp(32px,4.2vw,46px);font-weight:800;line-height:1.05}@media(max-width:350px){h1{font-size:28px}}
-.hero p{margin-top:12px;font-size:18px}.hero .meta{font-size:14px;margin-top:8px}
+.lang{display:flex;margin-right:-10px}.lang button{border:0;padding:0 10px;color:#fff;--rule:#fff}.lang button:hover{background:none;text-decoration:underline}.lang button[aria-pressed=true]{font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}.lang button+button{border-left:1px solid #fff6;border-radius:0;min-height:0;height:18px;align-self:center;position:relative}.lang button+button::after{content:"";position:absolute;inset:-13px 0}h1{font-size:clamp(29px,3.8vw,40px);font-weight:800;line-height:1.05}@media(max-width:350px){h1{font-size:28px}}
+.hero p{margin-top:8px;font-size:16px}.hero .meta{font-size:14px;margin-top:8px}
 @media(max-width:560px){.lang{order:1}.brand a{order:2;flex-basis:100%}.brand>span:first-child{flex:1 1 0}.brand{row-gap:2px}}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 nav div{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
-nav a{flex:none;padding:12px 10px;min-height:44px;text-decoration:none;font-weight:500;font-size:15px}nav a:first-child{margin-left:-10px}nav a:hover{text-decoration:underline}
+nav a{flex:none;padding:12px 9px;min-height:44px;text-decoration:none;font-weight:500;font-size:15px}nav a:first-child{margin-left:-10px}nav a:hover{text-decoration:underline}
 </style>
 <header class="top"><div class="w hero">
 <div class="brand"><span><span lang="da">Dansk økonomi i tal og figurer</span><span lang="en">Denmark in numbers and charts</span></span><a href="../index.html">John V. Kramer</a><div class="lang" role="group" aria-label="Sprog / Language"><button type="button" data-l="da" lang="da" aria-label="DK, dansk">DK</button><button type="button" data-l="en" lang="en" aria-label="EN, English">EN</button></div></div>
@@ -48,41 +48,41 @@ nav a{flex:none;padding:12px 10px;min-height:44px;text-decoration:none;font-weig
 <nav id="nav" aria-label="Afsnit"><div class="w"><a href="#figures"><span lang="da">Nøgletal</span><span lang="en">Key figures</span></a><a href="#questions"><span lang="da">Spørgsmål</span><span lang="en">Questions</span></a><a href="#outlook"><span lang="da">Prognoser</span><span lang="en">Forecasts</span></a><a href="#growth"><span lang="da">Vækst</span><span lang="en">Growth</span></a><a href="#spending"><span lang="da">Forbrug og investeringer</span><span lang="en">Spending and investment</span></a><a href="#labour"><span lang="da">Arbejdsmarked</span><span lang="en">Labour market</span></a><a href="#prices"><span lang="da">Priser</span><span lang="en">Prices</span></a><a href="#housing"><span lang="da">Boligmarked</span><span lang="en">Housing</span></a><a href="#rates"><span lang="da">Renter og valuta</span><span lang="en">Rates and the krone</span></a><a href="#public"><span lang="da">Opsparing og gæld</span><span lang="en">Saving and debt</span></a><a href="#sources"><span lang="da">Kilder</span><span lang="en">Sources</span></a></div></nav>
 
 <style>
-#figures{border:0;padding-block:36px 40px}
-.kf{display:grid;gap:34px 44px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+#figures{border:0;padding-block:26px 30px}
+.kf{display:grid;gap:24px 44px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
 .kh,.kr{display:grid;grid-template-columns:minmax(0,1fr) 92px 80px;gap:8px;align-items:baseline}
 .kh{border-bottom:2px solid var(--dk);padding-bottom:6px;font-size:13px;color:var(--soft)}.kh h3{color:var(--ink)}.kh span,.kr b,.kr i{text-align:right}
-.kr{padding:9px 0 8px;border-bottom:1px solid var(--line);text-decoration:none}.kr:hover{background:var(--zone)}
+.kr{padding:6px 0;border-bottom:1px solid var(--line);text-decoration:none}.kr:hover{background:var(--zone)}
 .kr span{font-weight:500;line-height:1.3}.kr small{display:block;font-size:13px;font-weight:400;color:var(--soft)}
-.kr b{font:800 25px/1.1 "Red Hat Display",system-ui,sans-serif;color:var(--dk);white-space:nowrap}.kr i{font-style:normal;font-size:17px;white-space:nowrap}
-.up p{padding:9px 0 8px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}.up p span{color:var(--soft);text-align:right;overflow-wrap:anywhere}.up .kh{grid-template-columns:1fr}
+.kr b{font:800 21px/1.1 "Red Hat Display",system-ui,sans-serif;color:var(--dk);white-space:nowrap}.kr i{font-style:normal;font-size:15px;white-space:nowrap}
+.up p{padding:7px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}.up p span{color:var(--soft);text-align:right;overflow-wrap:anywhere}.up .kh{grid-template-columns:1fr}
 .key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--soft)}.key span::before,.tip i{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:7px}
-.fn{margin-top:20px;max-width:90ch}
+.fn{margin-top:14px;max-width:90ch}
 </style>
 <main><section id="figures"><div class="w"><h2 style="margin-bottom:20px"><span lang="da">Nøgletal</span><span lang="en">Key figures</span></h2><div class="kf n" id="kf"></div><p class="s fn" id="kfn"></p></div></section>
 
 <style>
 #questions{background:var(--zone)}
-.q{--gy:36px}.q h3{color:var(--soft);font-size:17px}.q .a{font:800 25px/1.2 "Red Hat Display",system-ui,sans-serif;margin:4px 0 12px;text-wrap:balance}
-.q dl{margin:0 0 10px}.q dl div{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-top:1px solid var(--line)}.q dd{flex:none;margin:0;font-weight:700;white-space:nowrap}
+.q{--gy:28px}.q h3{color:var(--soft);font-size:15px}.q .a{font:800 21px/1.2 "Red Hat Display",system-ui,sans-serif;margin:3px 0 9px;text-wrap:balance}
+.q dl{margin:0 0 10px}.q dl div{display:flex;justify-content:space-between;gap:16px;padding:5px 0;border-top:1px solid var(--line)}.q dd{flex:none;margin:0;font-weight:700;white-space:nowrap}
 </style>
 <section id="questions"><div class="w"><h2><span lang="da">Økonomien i fire spørgsmål</span><span lang="en">The economy in four questions</span></h2><div class="q" id="qs"></div></div></section>
 
 <style>
-figure{margin:0;position:relative;scroll-margin-top:72px}figcaption,.cap{margin-bottom:10px}figcaption .s,.cap .s{display:block;margin-top:4px}
-svg{display:block;width:100%}figure>svg{height:260px;touch-action:pan-y}svg text{fill:var(--soft);font:13px "Red Hat Text",system-ui,sans-serif}svg .e{fill:var(--ink);font-weight:500}
-figure .key{margin:8px 0 0}.src{margin-top:8px;font-size:13px;color:var(--soft);line-height:1.45}
+figure{margin:0;position:relative;scroll-margin-top:72px}figcaption,.cap{margin-bottom:7px}figcaption .s,.cap .s{display:block;margin-top:3px;line-height:1.4}
+svg{display:block;width:100%}figure>svg{height:240px;touch-action:pan-y}svg text{fill:var(--soft);font:12px "Red Hat Text",system-ui,sans-serif}svg .e{fill:var(--ink);font-weight:500}
+figure .key{margin:8px 0 0}.src{margin-top:6px;font-size:12.5px;color:var(--soft);line-height:1.45}
 .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.45;padding:6px 10px;border-radius:3px;white-space:nowrap;z-index:3}
-details{font-size:14px}summary{cursor:pointer;padding:10px 0;min-height:44px;font-weight:500}
+details{font-size:14px}summary{cursor:pointer;padding:7px 0;min-height:36px;font-weight:500}
 .free{margin-bottom:12px}details .box{max-height:260px;overflow:auto;border-top:1px solid var(--line)}.act{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 button{font:500 14px "Red Hat Text",system-ui,sans-serif;color:inherit;background:none;border:1px solid var(--rule);border-radius:3px;min-height:44px;padding:0 14px;cursor:pointer}button:hover{background:var(--zone)}
-table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:9px 0 9px 12px;border-bottom:1px solid var(--line);text-align:right;font-weight:400}th:first-child,td:first-child{text-align:left;padding-left:0}thead th{color:var(--soft);font-size:13px;vertical-align:bottom}tr.m td{font-weight:700}
-.more{margin-top:48px}td+td{white-space:nowrap}tr.t td{font-weight:700;border-top:2px solid var(--ink)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:6px 0 6px 12px;border-bottom:1px solid var(--line);text-align:right;font-weight:400}th:first-child,td:first-child{text-align:left;padding-left:0}thead th{color:var(--soft);font-size:13px;vertical-align:bottom}tr.m td{font-weight:700}
+.more{margin-top:34px}td+td{white-space:nowrap}tr.t td{font-weight:700;border-top:2px solid var(--ink)}
 .anchor{scroll-margin-top:72px}
 .note{margin-top:24px;max-width:74ch}
-.bx{display:grid;grid-template-columns:1fr 1fr;gap:14px}.bx p{border:1px solid var(--line);border-radius:6px;padding:14px 10px 12px;text-align:center;font-size:14px;color:var(--soft);line-height:1.35}
-.bx .key{justify-content:center;font-weight:500;color:var(--ink)}.bx b{display:block;font:800 38px/1.15 "Red Hat Display",system-ui,sans-serif;color:var(--c);white-space:nowrap}.bx b small{font-size:20px;color:var(--soft);margin-left:3px}.bx em{display:block;font-style:normal;font-size:16px;color:var(--ink);margin-bottom:4px;text-wrap:balance}
-.all{margin-top:12px}.all table{font-size:16px}.all .g{--gy:28px}.all .src{margin-top:12px}
+.bx{display:grid;grid-template-columns:1fr 1fr;gap:14px}.bx p{border:1px solid var(--line);border-radius:6px;padding:10px 8px 9px;text-align:center;font-size:14px;color:var(--soft);line-height:1.35}
+.bx .key{justify-content:center;font-weight:500;color:var(--ink)}.bx b{display:block;font:800 30px/1.15 "Red Hat Display",system-ui,sans-serif;color:var(--c);white-space:nowrap}.bx b small{font-size:17px;color:var(--soft);margin-left:3px}.bx em{display:block;font-style:normal;font-size:15px;color:var(--ink);margin-bottom:2px;text-wrap:balance}
+.all{margin-top:12px}.all table{font-size:15px}.all .g{--gy:28px}.all .src{margin-top:12px}
 td small{color:var(--soft);font-size:13px;margin-left:8px;white-space:nowrap}
 </style>
 <section id="outlook"><div class="w"><h2><span lang="da">Som normalt? Som ventet?</span><span lang="en">As usual? As expected?</span></h2><div class="g" id="ov"></div><p class="s fn"><span lang="da">0 er det normale eller det ventede. Tallene er i standardafvigelser (σ): Mellem −1 og +1 er udsvinget ikke usædvanligt. Inflationen var lav i mange af årene siden 2013, så den kan være højere end normalt og stadig tæt på 2 %.</span><span lang="en">0 is the usual or the expected. Numbers are in standard deviations (σ): between −1 and +1 is nothing out of the ordinary. Inflation was low in many of the years since 2013, so it can be higher than normal and still close to 2%.</span></p>
@@ -116,7 +116,7 @@ td small{color:var(--soft);font-size:13px;margin-left:8px;white-space:nowrap}
 <div><dt><span lang="da">Ejerlejligheder og huse</span><span lang="en">Flats and houses</span></dt><dd><span lang="da">Gennemsnitlig pris pr. kvadratmeter for solgte boliger, fra Finans Danmark. Gennemsnittet ændrer sig også, når det er andre slags boliger, der bliver solgt. Tallene for hele landet omfatter København.</span><span lang="en">Average price per square metre of homes sold, from Finans Danmark. A change in which homes are sold also moves the average. The national figures include Copenhagen.</span></dd></div>
 <div><dt><span lang="da">Rentekurve</span><span lang="en">Yield curve</span></dt><dd id="myc"></dd></div>
 <div><dt><span lang="da">Som normalt og som ventet</span><span lang="en">As usual and as expected</span></dt><dd><span lang="da">Begge mål følger metoden bag <a href="https://econvitals.org/methods/#composite-indicators">Econvitals’ indikatorer for USA</a>. Det normale er medianen fra 2013 til året før, og afstanden måles i et robust mål for den typiske spredning. Aktivitet vejer arbejdsmarkedet (bruttoledighed, beskæftigelse og ledige stillinger) lige så tungt som BNP, privatforbrug, detailsalg og forbrugertillid. Inflation vejer priser (kerneinflation, tjenester og producentpriser på forbrugsvarer) lige så tungt som timeløn og husholdningernes prisforventninger. Prognoserne er IMF’s: 0 betyder, at skønnet for året er det samme som et år før, og ±1 er en typisk ændring siden 2009.</span><span lang="en">Both measures follow the method behind <a href="https://econvitals.org/methods/#composite-indicators">Econvitals’ indicators for the United States</a>. Normal is the median from 2013 to the year before, and distance is measured by a robust gauge of the usual spread. Activity gives the labour market (registered unemployment, employment and vacancies) the same weight as GDP, household spending, retail sales and consumer confidence. Inflation gives prices (core, services and producer prices of consumer goods) the same weight as hourly pay and the price rises households expect. The forecasts are the IMF’s: 0 means its forecast for the year is the same as a year before, and ±1 is a typical change since 2009.</span></dd></div>
-<div><dt><span lang="da">Prognoser</span><span lang="en">Forecasts</span></dt><dd><span lang="da">Tallene er skrevet af fra institutionernes egne udgivelser. De er lavet på forskellige tidspunkter, så de nyeste bygger på flere kendte tal. Inflationen er ikke opgjort helt ens: Nogle bruger Danmarks Statistiks forbrugerprisindeks, andre EU’s harmoniserede indeks, og De Økonomiske Råd bruger prisudviklingen i privatforbruget.</span><span lang="en">The numbers are copied from the institutions’ own publications. They were made at different times, so the newest build on more known figures. Inflation is not measured in quite the same way: some use Statistics Denmark’s consumer price index, others the EU-harmonised index, and the Danish Economic Councils use the price of household consumption.</span></dd></div>
+<div><dt><span lang="da">Prognoser</span><span lang="en">Forecasts</span></dt><dd><span lang="da">Tallene kommer fra institutionernes egne udgivelser. De er lavet på forskellige tidspunkter, så de nyeste bygger på flere kendte tal. Inflationen er ikke opgjort helt ens: Nogle bruger Danmarks Statistiks forbrugerprisindeks, andre EU’s harmoniserede indeks, og De Økonomiske Råd bruger prisudviklingen i privatforbruget.</span><span lang="en">The numbers come from the institutions’ own publications. They were made at different times, so the newest build on more known figures. Inflation is not measured in quite the same way: some use Statistics Denmark’s consumer price index, others the EU-harmonised index, and the Danish Economic Councils use the price of household consumption.</span></dd></div>
 <div><dt><span lang="da">Forventninger</span><span lang="en">Expectations</span></dt><dd id="mex"></dd></div>
 <div><dt><span lang="da">Korte svar</span><span lang="en">Short answers</span></dt><dd><span lang="da">Svarene følger faste regler og er ikke prognoser. Inflationen er tæt på 2 %, når afstanden er højst et halvt procentpoint. Væksten kommer mest udefra, når eksport minus import udgør mindst 60 % af det samlede bidrag fra handel, forbrug og investeringer. Arbejdsmarkedet køler lidt af, når der er flere lønmodtagere end for et år siden, men ledigheden er mindst 0,2 procentpoint højere, eller andelen af ledige stillinger er mindst 0,2 procentpoint lavere. Medicinalindustrien står for »omkring halvdelen« af væksten, når andelen er mellem 40 og 60 %.</span><span lang="en">They follow fixed rules, not forecasts. Inflation is close to 2% when within half a point. Growth comes mostly from abroad when exports minus imports add at least 60% of what trade and spending at home add together. The labour market is cooling a little when jobs are up on the year but unemployment is at least 0.2 points higher or vacancies at least 0.2 points lower. Pharma is “about half” of growth when it is between 40% and 60%.</span></dd></div></dl>
 <p><span lang="da">Data: Eurostat, Danmarks Statistik, Danmarks Nationalbank, Finans Danmark, ECB og IMF.</span><span lang="en">Data: Eurostat, Statistics Denmark, Danmarks Nationalbank, Finans Danmark, the ECB and the IMF.</span></p><p style="margin-top:8px"><span lang="da">Lavet af</span><span lang="en">Made by</span> <a href="../index.html">John V. Kramer</a>. <span lang="da">Ikke en officiel udgivelse fra disse institutioner eller fra Københavns Universitet.</span><span lang="en">Not an official publication of these institutions or of the University of Copenhagen.</span></p></div></footer>
@@ -131,25 +131,25 @@ const M=i=>T('Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec','jan. feb. mar. a
 const per=(start,n)=>{const q=start.includes('Q'),y=+start.slice(0,4),f=q?4:start.length>4?12:1,o=f===1?0:+start.split(q?'Q':'-')[1]-1;
   return Array.from({length:n},(_,i)=>{const k=y*f+o+i,Y=Math.floor(k/f),r=k%f;return{y:Y,first:r===0,l:f===1?''+Y:(q?T('Q'+(r+1),r+1+'. kvartal'):M(r))+' '+Y,id:f===1?''+Y:q?Y+'-Q'+(r+1):Y+'-'+String(r+1).padStart(2,'0')}})};
 const last=a=>a[a.length-1],day=(x,m='long')=>T(new Date(x+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:m,year:'numeric'}),+x.slice(8)+'. '+(m==='long'?new Date(x+'T12:00').toLocaleDateString('da-DK',{month:m}):M(x.slice(5,7)-1))+' '+x.slice(0,4)),pl=x=>x.length>7?day(x,'short'):per(x,1)[0].l;
-const alone=window.top===window,cx=document.createElement('canvas').getContext('2d'),tw=t=>{cx.font='500 13px "Red Hat Text",system-ui,sans-serif';return cx.measureText(t).width},redraw=[];
+const alone=window.top===window,cx=document.createElement('canvas').getContext('2d'),tw=t=>{cx.font='500 12px "Red Hat Text",system-ui,sans-serif';return cx.measureText(t).width},redraw=[];
 
 function draw(fig,c){
-  const svg=fig.querySelector('svg'),W=svg.clientWidth,H=260;if(!W)return;
-  const all=c.s.flatMap(s=>[...s.v,...(s.lo||[]),...(s.hi||[])]).filter(v=>v!=null),bar=c.bar;
-  let lo=Math.min(...all),hi=Math.max(...all);if(bar||c.zero){lo=Math.min(0,lo);hi=Math.max(0,hi)}
+  const svg=fig.querySelector('svg'),W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  const all=c.s.flatMap(s=>[...s.v,...(s.lo||[]),...(s.hi||[])]).filter(v=>v!=null),bar=c.bar,band=bar||c.s.some(s=>s.bar),bars=c.s.filter(s=>bar||s.bar),rest=c.s.filter(s=>!bars.includes(s));
+  let lo=Math.min(...all),hi=Math.max(...all);if(band||c.zero){lo=Math.min(0,lo);hi=Math.max(0,hi)}
   if(c.ref!=null){lo=Math.min(lo,c.ref);hi=Math.max(hi,c.ref)}
   const raw=(hi-lo)/4,p=10**Math.floor(Math.log10(raw)),st=[1,2,2.5,5,10].find(m=>m*p>=raw)*p;
   lo=Math.floor(lo/st+1e-9)*st;hi=Math.ceil(hi/st-1e-9)*st;
-  const names=!bar&&c.s.length>1,lab=s=>(names?(s.e||s.n)+' ':'')+(c.sign?sg:fx)(s.v.findLast(v=>v!=null),c.d)+(c.u||''),R=bar?6:Math.ceil(Math.max(...c.s.map(s=>tw(lab(s)))))+16,L=38,A=12,B=26,n=c.p.length;
-  const step=(W-L-R)/(bar?n:n-1),X=i=>bar?L+step*(i+.5):L+step*i,Y=v=>A+(hi-v)/(hi-lo)*(H-A-B);
+  const names=!bar&&c.s.length>1,lab=s=>(names?(s.e||s.n)+' ':'')+(c.sign?sg:fx)(s.v.findLast(v=>v!=null),c.d)+(c.u||''),R=bar?6:Math.ceil(Math.max(...rest.map(s=>tw(lab(s)))))+16,L=38,A=12,B=26,n=c.p.length;
+  const step=(W-L-R)/(band?n:n-1),X=i=>band?L+step*(i+.5):L+step*i,Y=v=>A+(hi-v)/(hi-lo)*(H-A-B);
   const dec=[0,1,2].find(d=>Math.abs(st*10**d-Math.round(st*10**d))<1e-9)??2;let o='';
   for(let v=lo;v<=hi+st/9;v+=st)o+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${Math.abs(v)<st/9?'var(--rule)':'var(--line)'}"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${fx(v,dec)}</text>`;
   if(c.ref!=null)o+=`<line x1="${L}" x2="${W-R}" y1="${Y(c.ref)}" y2="${Y(c.ref)}" stroke="var(--ink)" stroke-dasharray="3 4"/>`;
-  let px=-99;c.p.forEach((q,i)=>{if(q.first&&X(i)-px>48&&X(i)<W-R+4){o+=`<text x="${X(i)}" y="${H-6}" text-anchor="${i||bar?'middle':'start'}">${q.y}</text>`;px=X(i)}});
-  if(bar){const m=c.s.length,w=Math.min(28,Math.max(3,(step-(m>1?6:2))/m-(m>1?2:0)));c.s.forEach((s,j)=>s.v.forEach((v,i)=>{if(v==null)return;const a=Y(0),b=Y(v),h=Math.abs(a-b),r=Math.min(4,w/2,h),u=v<0?1:-1,x=X(i)+(j-(m-1)/2)*(w+2)-w/2;
-      o+=`<path fill="${s.c}" d="M${x},${a}V${b-u*r}Q${x},${b} ${x+r},${b}H${x+w-r}Q${x+w},${b} ${x+w},${b-u*r}V${a}Z"/>`}))}
-  else{const ends=[];
-    [...c.s].reverse().forEach(s=>{let d='',pen=0,e=0,dots='';
+  let px=-99;c.p.forEach((q,i)=>{if(q.first&&X(i)-px>48&&X(i)<W-R+4){o+=`<text x="${X(i)}" y="${H-6}" text-anchor="${i||band?'middle':'start'}">${q.y}</text>`;px=X(i)}});
+  if(band){const m=bars.length,w=Math.min(28,Math.max(3,(step-(m>1?6:2))/m-(m>1?2:0)));bars.forEach((s,j)=>s.v.forEach((v,i)=>{if(v==null)return;const a=Y(0),b=Y(v),h=Math.abs(a-b),r=Math.min(4,w/2,h),u=v<0?1:-1,x=X(i)+(j-(m-1)/2)*(w+2)-w/2;
+      o+=`<path fill="${s.c}"${bar?'':' fill-opacity=".38"'} d="M${x},${a}V${b-u*r}Q${x},${b} ${x+r},${b}H${x+w-r}Q${x+w},${b} ${x+w},${b-u*r}V${a}Z"/>`}))}
+  if(rest.length){const ends=[];
+    [...rest].reverse().forEach(s=>{let d='',pen=0,e=0,dots='';
       if(s.lo)o+=`<path fill="${s.c}" fill-opacity=".16" d="M${s.hi.map((v,i)=>X(i)+','+Y(v)).join('L')}L${s.lo.map((v,i)=>X(i)+','+Y(v)).reverse().join('L')}Z"/>`;
       s.v.forEach((v,i)=>{if(v==null){pen=0;return}d+=(pen?'L':'M')+X(i).toFixed(1)+','+Y(v).toFixed(1);pen=1;e=i;if(s.v[i-1]==null&&s.v[i+1]==null)dots+=`<circle cx="${X(i)}" cy="${Y(v)}" r="5" fill="${s.c}" stroke="var(--panel)" stroke-width="2"/>`});
       o+=`<path d="${d}" fill="none" stroke="${s.c}" stroke-width="${s.c==='var(--dk)'?2.75:2}" stroke-linejoin="round"/>${dots}<circle cx="${X(e)}" cy="${Y(s.v[e])}" r="4.5" fill="${s.c}" stroke="var(--panel)" stroke-width="2"/>`;
@@ -159,18 +159,18 @@ function draw(fig,c){
     ends.forEach(e=>o+=`<text class="e" x="${W-R+9}" y="${e.y+4}">${e.t}</text>`)}
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=o+'<line class="h" stroke="var(--rule)" visibility="hidden"/>';
   const tip=fig.querySelector('.tip'),hl=svg.querySelector('.h');
-  const show=i=>{i=Math.max(0,Math.min(n-1,i));fig.dataset.i=i;for(const[k,v]of Object.entries({x1:X(i),x2:X(i),y1:A,y2:H-B,visibility:bar?'hidden':'visible'}))hl.setAttribute(k,v);
+  const show=i=>{i=Math.max(0,Math.min(n-1,i));fig.dataset.i=i;for(const[k,v]of Object.entries({x1:X(i),x2:X(i),y1:A,y2:H-B,visibility:band?'hidden':'visible'}))hl.setAttribute(k,v);
     tip.innerHTML=c.p[i].l+c.s.filter(s=>s.v[i]!=null).map(s=>`<br><i style="--c:${s.c}"></i>${s.n} <b>${(c.sign?sg:fx)(s.v[i],c.d)}${c.u||''}</b>${s.lo?`<br>${T('Middle half','Midterste halvdel')} ${fx(s.lo[i],c.d)} ${T('to','til')} ${fx(s.hi[i],c.d)}${c.u}`:''}`).join('');tip.hidden=false;
-    const w=tip.offsetWidth,g=bar?step/2+2:12,x=X(i)+g;tip.style.left=Math.max(0,x+w>W?X(i)-g-w:x)+'px';tip.style.top=svg.getBoundingClientRect().top-fig.getBoundingClientRect().top+4+'px'};
+    const w=tip.offsetWidth,g=band?step/2+2:12,x=X(i)+g;tip.style.left=Math.max(0,x+w>W?X(i)-g-w:x)+'px';tip.style.top=svg.getBoundingClientRect().top-fig.getBoundingClientRect().top+4+'px'};
   const hide=()=>{tip.hidden=true;hl.setAttribute('visibility','hidden')};
-  svg.onpointermove=svg.onpointerdown=e=>{const x=e.clientX-svg.getBoundingClientRect().left;show(bar?Math.floor((x-L)/step):Math.round((x-L)/step))};
+  svg.onpointermove=svg.onpointerdown=e=>{const x=e.clientX-svg.getBoundingClientRect().left;show(band?Math.floor((x-L)/step):Math.round((x-L)/step))};
   svg.onpointerleave=svg.onblur=hide;svg.onfocus=()=>{if(svg.matches(':focus-visible'))show(n-1)};
   svg.onkeydown=e=>{const k={ArrowLeft:-1,ArrowRight:1}[e.key];if(k){e.preventDefault();show(+(fig.dataset.i??n)+k)}};
 }
 // Chart as a PNG with its title and source, for reuse in an article
 async function image(fig,c,name){
-  const css=v=>{const x=document.createElement('i');x.style.color=v;fig.append(x);const r=getComputedStyle(x).color;x.remove();return r},svg=fig.querySelector('svg'),W=svg.clientWidth,H=260,P=20;
-  const style=`<style>text{fill:${css('var(--soft)')};font:13px system-ui,sans-serif}.e{fill:${css('var(--ink)')};font-weight:500}</style>`;
+  const css=v=>{const x=document.createElement('i');x.style.color=v;fig.append(x);const r=getComputedStyle(x).color;x.remove();return r},svg=fig.querySelector('svg'),W=svg.clientWidth,H=svg.clientHeight,P=20;
+  const style=`<style>text{fill:${css('var(--soft)')};font:12px system-ui,sans-serif}.e{fill:${css('var(--ink)')};font-weight:500}</style>`;
   const xml=`<svg xmlns="http://www.w3.org/2000/svg" width="${W*2}" height="${H*2}" viewBox="0 0 ${W} ${H}">${style}${svg.innerHTML.replace(/var\(--\w+\)/g,css)}</svg>`;
   const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml);await im.decode();
   const k=document.createElement('canvas'),g=k.getContext('2d'),lines=(t,f)=>{g.font=f;const r=[''];for(const w of t.split(' ')){const q=(last(r)+' '+w).trim();g.measureText(q).width<=W?r[r.length-1]=q:r.push(w)}return r};
@@ -214,7 +214,9 @@ function page(D,N,B,first){
   $('asof').textContent=T('Data collected ','Data hentet ')+day(D.generated)+'.';
 
   // Growth
-  two('gdp','gdp_yoy','gdp_yoy_ea',{k:T('GDP is ','BNP er ')+ud(yoy)+T(' on the year',' på et år')+vs(yoy,L('gdp_yoy_ea')),t:T('GDP adjusted for inflation, ','BNP korrigeret for inflation, ')+year+', '+Q3,zero:1});
+  // Bars and lines from the start of the third year back, so the quarters stay readable
+  const gn=Math.max(gp.length,V('gdp_yoy_ea').length),gq=per(S.gdp_yoy.start,gn),g0=gq.findIndex(q=>q.y===last(gq).y-3&&q.first),gv=k=>pad(V(k),gn).slice(g0),ye=T(', on the year',', ift. året før');
+  mount('gdp',{p:gq.slice(g0),d:1,u:U,k:T('GDP is ','BNP er ')+ud(yoy)+T(' on the year',' på et år')+vs(yoy,L('gdp_yoy_ea')),t:T(`GDP adjusted for inflation, percent. Lines: on the year. Bars: Denmark on the quarter, ${ps(L('gdp_qoq'))} in ${Q3}`,`Realvækst i BNP, procent. Linjer: ift. året før. Søjler: Danmark ift. kvartalet før, ${ps(L('gdp_qoq'))} i ${Q3}`),src:src('gdp_yoy','gdp_yoy_ea'),s:[s(Dk+T(', on the quarter',', ift. kvartalet før'),gv('gdp_qoq'),DK,{bar:1}),s(Dk+ye,gv('gdp_yoy'),DK,{e:Dk}),s(Ea+ye,gv('gdp_yoy_ea'),EA,{e:Ea})]});
   const wt=(k,back)=>{const p=P('cp_gdp'),i=p.length-1-back;return S['cp_'+k].values[i]/S.cp_gdp.values[i]},r1=x=>Math.round(x*10)/10;
   const con=(u,back,tot)=>{const f=k=>L(k+'_'+u)*wt(k,back),a=[f('cons'),f('gov'),f('inv'),f('exp')-f('imp')].map(r1);return[...a,r1(r1(tot)-a.reduce((x,y)=>x+y,0)),r1(tot)]},cq=con('qoq',1,L('gdp_qoq')),cy=con('yoy',4,yoy);
   $('compnote').textContent=T(`Contributions to growth in percentage points, ${lp('cons_qoq')}. The parts add up to GDP`,`Bidrag til væksten i procentpoint, ${lp('cons_qoq')}. Delene summer til væksten i BNP`);
@@ -319,7 +321,7 @@ function page(D,N,B,first){
   $('qs').innerHTML=Q.map(([q,h,r,t])=>`<div><h3>${q}</h3><p class="a">${h}</p><dl class="n">${r.map(([x,y])=>`<div><dt>${esc(x)}</dt><dd>${esc(y)}</dd></div>`).join('')}</dl><p class="s">${esc(t)}</p></div>`).join('');
 
   // The economy against its own past and against the IMF's forecasts, then what others expect
-  if(on('outlook','index_activity','index_inflation','surprise_growth','surprise_inflation')&&N.forecasts&&D.imf){
+  if(on('outlook','index_activity','index_inflation','surprise_growth','surprise_inflation')&&D.imf){
     const n=Math.max(V('index_activity').length,V('surprise_growth').length),ip=per('2022-01',n),im=lp('index_activity'),hold=k=>{let x=null;return pad(V(k),n).map(v=>x=v??x)},ax=T('Activity','Aktivitet'),ix='Inflation',ra=Object.keys(D.imf),rl=last(ra),rp=(rl.slice(0,4)-1)+rl.slice(4),fy=rl.slice(0,4),[g1,,c1]=D.imf[rl],[,g0,,c0]=D.imf[rp];
     // Words follow the rounded number on show
     const size=(v,e,d)=>{const a=Math.abs(v=r1(v));return a<.5?T('about ','omtrent ')+T(e[0],d[0]):(a<1.5?'':T('much ','meget '))+(v>0?T('higher ','højere '):T('lower ','lavere '))+T(e[1],d[1])},norm=v=>size(v,['normal','than normal'],['som normalt','end normalt']),expd=v=>size(v,['as expected','than expected'],['som ventet','end ventet']);
@@ -329,12 +331,15 @@ function page(D,N,B,first){
     const unit=T('standard deviations','standardafvigelser'),est='https://ec.europa.eu/eurostat/',lines=(a,b,t)=>[s(ix,b,GO),s(t,a)],cap1=t=>t[0].toUpperCase()+t.slice(1);
     mount('versus-past',{p:ip,d:1,sign:1,zero:1,k:T(`Activity is ${norm(pa)}, inflation is ${norm(pi)}`,`Aktiviteten er ${norm(pa)}, inflationen er ${norm(pi)}`),t:cap1(unit)+T(' from normal since 2013',' fra det normale siden 2013'),s:lines(pad(V('index_activity'),n),pad(V('index_inflation'),n),ax),src:[{t:`Eurostat, ${day(S.index_activity.updated,'short')}`,u:est},{t:T('Statistics Denmark, AUS07','Danmarks Statistik, AUS07'),u:T('https://www.statbank.dk/','https://www.statistikbanken.dk/')+'AUS07'}],note:T('Own calculation after Econvitals','Egne beregninger efter Econvitals’ metode')});
     mount('versus-forecasts',{p:ip,d:1,sign:1,zero:1,k:T(`Growth is ${expd(sa)}, inflation is ${expd(si)}`,`Væksten er ${expd(sa)}, inflationen er ${expd(si)}`),t:T('The IMF’s forecast for the year against its forecast a year before, ','IMF’s skøn for året i forhold til skønnet et år før, ')+unit,s:lines(hold('surprise_growth'),hold('surprise_inflation'),T('Growth','Vækst')),src:[{t:`IMF, World Economic Outlook, ${pl(rl)}`,u:'https://data.imf.org/en/datasets/IMF.RES:WEO'}],note:T('New forecasts in April and October. Capped at ±4. Own calculation','Nye skøn i april og oktober. Højst ±4. Egne beregninger')});
-    const F=N.forecasts,med=k=>F.years.map((_,i)=>{const a=F.rows.map(r=>r[k][i]).filter(v=>v!=null).sort((x,y)=>x-y),m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2}),turn=(m,e,d)=>{const x=r1(m[1]-m[0]),y=F.years[1];return Math.abs(x)<.2?T(`${e} is expected to stay about the same in ${y}`,`${d} ventes at være omtrent uændret i ${y}`):T(`${e} is expected to ${x>0?'rise':'slow'} in ${y}`,`${d} ventes at blive ${x>0?'højere':'lavere'} i ${y}`)};
+    // Rows marked auto get their numbers from data.json. A year is shown when at least half of the forecasters cover it
+    const now=D.generated,rows=(Array.isArray(N.forecasts)?N.forecasts:[]).map(r=>r.auto?{...r,...(D.forecasts||{})[r.auto]}:r).filter(r=>r.gdp&&r.date.slice(0,4)*12+ +r.date.slice(5)>=now.slice(0,4)*12+ +now.slice(5,7)-12).sort((a,b)=>b.date.localeCompare(a.date)),y0=now.slice(0,4)-(now.slice(5,7)<'03'?1:0),
+      F={rows,years:[0,1,2].map(i=>''+(y0+i)).filter(y=>rows.filter(r=>y in r.gdp).length*2>=rows.length&&rows.length)},med=k=>F.years.map(y=>{const a=rows.map(r=>r[k][y]).filter(v=>v!=null).sort((x,y)=>x-y),m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2}),turn=(m,e,d)=>{const x=r1(m[1]-m[0]),y=F.years[1];return Math.abs(x)<.2?T(`${e} is expected to stay about the same in ${y}`,`${d} ventes at være omtrent uændret i ${y}`):T(`${e} is expected to ${x>0?'rise':'slow'} in ${y}`,`${d} ventes at blive ${x>0?'højere':'lavere'} i ${y}`)};
     const row=(a,b,c='')=>`<tr class="${c}"><td>${a}</td>${b.map(v=>`<td>${v}</td>`).join('')}</tr>`,head=t=>`<thead><tr><th scope="col">${t}</th>${F.years.map(y=>`<th scope="col">${y}</th>`).join('')}</tr></thead>`,nf=F.rows.length,num=a=>a.map(v=>v==null?'–':fx(v));
-    for(const[id,all,k,e,d,t,h]of[['growth-forecasts','allg','gdp','Growth','Væksten',T('GDP growth adjusted for inflation, percent','Realvækst i BNP, procent'),T('GDP growth, percent','Vækst i BNP, procent')],['inflation-forecasts','allp','prices','Inflation','Inflationen',T('Rise in consumer prices, percent','Stigning i forbrugerpriserne, procent'),T('Inflation, percent','Inflation, procent')]]){
-      const m=med(k),ends=F.years.map((_,i)=>{const a=F.rows.map(r=>r[k][i]).filter(v=>v!=null);return fx(Math.min(...a))+'–'+fx(Math.max(...a))});
+    const few=F.years.length<2;for(const e of['growth-forecasts','inflation-forecasts','allf'])($(e).closest('details')||$(e).parentNode).hidden=few;
+    if(!few)for(const[id,all,k,e,d,t,h]of[['growth-forecasts','allg','gdp','Growth','Væksten',T('GDP growth adjusted for inflation, percent','Realvækst i BNP, procent'),T('GDP growth, percent','Vækst i BNP, procent')],['inflation-forecasts','allp','prices','Inflation','Inflationen',T('Rise in consumer prices, percent','Stigning i forbrugerpriserne, procent'),T('Inflation, percent','Inflation, procent')]]){
+      const m=med(k),ends=F.years.map(y=>{const a=F.rows.map(r=>r[k][y]).filter(v=>v!=null);return fx(Math.min(...a))+'–'+fx(Math.max(...a))});
       $(id).innerHTML=`<div class="cap"><h3>${turn(m,e,d)}</h3><span class="s">${t}</span></div><table>${head(T(`${nf} forecasts`,`${nf} prognoser`))}<tbody>${row(T('Middle forecast','Midterste prognose'),num(m),'m')}${row(T('Lowest to highest','Laveste til højeste'),ends)}</tbody></table>`;
-      $(all).innerHTML=`${head(h)}<tbody>${F.rows.map(r=>row(`<a href="${esc(r.url)}">${esc(r[T('en','da')])}</a><small>${pl(r.date)}</small>`,num(r[k]))).join('')}</tbody>`}
+      $(all).innerHTML=`${head(h)}<tbody>${F.rows.map(r=>row(`<a href="${esc(r.url)}">${esc(r[T('en','da')])}</a><small>${pl(r.date)}</small>`,num(F.years.map(y=>r[k][y])))).join('')}</tbody>`}
     $('allf').textContent=T(`See all ${nf} forecasts`,`Se alle ${nf} prognoser`);$('allsrc').textContent=T('Source: the institutions’ own forecasts, newest first','Kilde: institutionernes egne prognoser, nyeste først');
   }
 
