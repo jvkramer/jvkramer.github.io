@@ -25,11 +25,8 @@ SERIES = {
        for s, u in (("qoq", "CLV_PCH_PRE"), ("yoy", "CLV_PCH_SM"))},
     **{f"gdp_{s}_ea": ("namq_10_gdp", {"unit": u, "s_adj": "SCA", "na_item": "B1GQ", "geo": "EA21"}, "2022-Q1")
        for s, u in (("qoq", "CLV_PCH_PRE"), ("yoy", "CLV_PCH_SM"))},
-    **{f"gva_pharma_{s}": ("nama_10_a64", {"unit": u, "na_item": "B1G", "nace_r2": "C21", "geo": "DK"}, "2011")
-       for s, u in (("cp", "CP_MNAC"), ("pyp", "PYP_MNAC"))},
     **{f"gdpa_{s}": ("nama_10_gdp", {"unit": u, "na_item": "B1GQ", "geo": "DK"}, "2011")
        for s, u in (("cp", "CP_MNAC"), ("pyp", "PYP_MNAC"))},
-    "gdpa_ea": ("nama_10_gdp", {"unit": "CLV_I20", "na_item": "B1GQ", "geo": "EA21"}, "2015"),
     # Other measures of growth: population, households' real disposable income per person (index), output per hour
     "people": ("namq_10_pe", {"unit": "THS_PER", "s_adj": "SCA", "na_item": "POP_NC", "geo": "DK"}, "2025-Q1"),
     "income_person": ("nasq_10_ki", {"unit": "PC", "s_adj": "SCA", "na_item": "B6G_R_HAB_2010", "sector": "S14_S15", "geo": "DK"}, "2025-Q1"),
@@ -41,8 +38,6 @@ SERIES = {
     # Harmonised unemployment for the key figures, the measure that compares across countries
     **{f"une_{c}": ("une_rt_m", {"s_adj": "SA", "age": "TOTAL", "unit": "PC_ACT", "sex": "T", "geo": g}, "2026-01")
        for c, g in (("dk", "DK"), ("ea", "EA21"))},
-    # Not on the page since 31 December 2026. Kept for a few days for browsers that still hold the old page
-    "vacancies_ea": ("jvs_q_r21", {"s_adj": "NSA", "nace_r2_1": "B-O", "sizeclas": "TOTAL", "indic_em": "JVR", "geo": "EA21"}, "2026-Q1"),
     **{f"wages_{c}": ("lc_lci_r2_q", {"unit": "PCH_SM", "s_adj": "CA", "lcstruct": "D11", "nace_r2": "B-S", "geo": g}, "2019-Q4")
        for c, g in (("dk", "DK"), ("ea", "EA21"))},
     "hicp": hicp("TOTAL"), "hicp_core": hicp("TOT_X_NRG_FOOD"), "hicp_food": hicp("FOOD"),
@@ -55,10 +50,6 @@ SERIES = {
     "house_yoy": ("prc_hpi_q", {"unit": "RCH_A", "purchase": "TOTAL", "geo": "DK"}, "2019-Q1"),
     "house_yoy_ea": ("prc_hpi_q", {"unit": "RCH_A", "purchase": "TOTAL", "geo": "EA"}, "2019-Q1"),
     "confidence": ("ei_bsco_m", {"indic": "BS-CSMCI", "s_adj": "SA", "unit": "BAL", "geo": "DK"}, "2022-01"),
-    # The yearly current account and public balance: not on the page since 31 December 2026, kept like vacancies_ea
-    "current_account": ("bop_gdp6_q", {"freq": "A", "unit": "PC_GDP", "s_adj": "NSA", "bop_item": "CA",
-                        "stk_flow": "BAL", "partner": "WRL_REST", "geo": "DK"}, "2021"),
-    "balance": ("gov_10dd_edpt1", {"unit": "PC_GDP", "sector": "S13", "na_item": "B9", "geo": "DK"}, "2015"),
     "debt_dk": ("gov_10q_ggdebt", {"unit": "PC_GDP", "sector": "S13", "na_item": "GD", "geo": "DK"}, "2019-Q4"),
     "debt_ea": ("gov_10q_ggdebt", {"unit": "PC_GDP", "sector": "S13", "na_item": "GD", "geo": "EA20"}, "2019-Q4"),
     # Public financial assets minus debt, percent of GDP. Shown with the sign turned, as net debt
@@ -74,6 +65,14 @@ SERIES = {
     **{f"mort_ea_{k}": ("ECB:MIR", f"M.U2.B.A2C.{m}.R.A.2250.EUR.N", "2026-01")       # new home loans, by years fixed
        for k, m in (("over10", "P"), ("1to5", "I"), ("to1", "F"))},
     "exp_infl_ea": ("ECB:CES", "M.Z18.ALL.T.C1120.NUM_VAR.WM", "2026-01"),            # median, next 12 months
+    # Not on the page since 31 December 2026. Kept for browsers that still hold the old page; delete from 8 January 2027
+    "vacancies_ea": ("jvs_q_r21", {"s_adj": "NSA", "nace_r2_1": "B-O", "sizeclas": "TOTAL", "indic_em": "JVR", "geo": "EA21"}, "2026-Q1"),
+    "current_account": ("bop_gdp6_q", {"freq": "A", "unit": "PC_GDP", "s_adj": "NSA", "bop_item": "CA",
+                        "stk_flow": "BAL", "partner": "WRL_REST", "geo": "DK"}, "2021"),
+    "balance": ("gov_10dd_edpt1", {"unit": "PC_GDP", "sector": "S13", "na_item": "B9", "geo": "DK"}, "2015"),
+    **{f"gva_pharma_{s}": ("nama_10_a64", {"unit": u, "na_item": "B1G", "nace_r2": "C21", "geo": "DK"}, "2011")
+       for s, u in (("cp", "CP_MNAC"), ("pyp", "PYP_MNAC"))},
+    "gdpa_ea": ("nama_10_gdp", {"unit": "CLV_I20", "na_item": "B1GQ", "geo": "EA21"}, "2015"),
 }
 
 # How unusual is the economy? Two indexes after Econvitals' composite indicators (public domain,
@@ -215,6 +214,12 @@ def four_quarters(dataset, *sectors, **filters):
               for end in range(2015 * 4, min(max(gdp), *(max(f) for _, f in flows)) + 1)]
     return record(dataset, "2015-Q1", values, max(u for u, _ in flows))
 
+def above_2019(geo, item, unit):
+    """Percent above the 2019 average, by quarter."""
+    r = fetch("namq_10_gdp", {"unit": unit, "s_adj": "SCA", "na_item": item, "geo": geo}, "2019-Q1")
+    base = sum(r["values"][:4]) / 4
+    return {**r, "values": [None if v is None else round((v / base - 1) * 100, 1) for v in r["values"]]}
+
 def tightness(geo):
     """Vacancies per unemployed person, by quarter: the business economy and everyone who is looking for a job.
     Eurostat gives the number of vacancies for Denmark, but for the euro area only the rate. There the number
@@ -238,6 +243,8 @@ def tightness(geo):
 # Worked out from several series each: (how, tolerance for a changed definition)
 SECTORS = {"unit": "CP_MNAC", "s_adj": "NSA", "direct": "PAID"}
 MADE = {
+    "gdp_2019_ea": (lambda: above_2019("EA21", "B1GQ", "CLV20_MEUR"), None),
+    "exp_2019": (lambda: above_2019("DK", "P6", "CLV20_MNAC"), None),       # until NKN1 has it in statbank.json
     "tight_dk": (lambda: tightness("DK"), 0.05), "tight_ea": (lambda: tightness("EA21"), 0.05),
     "current_account_4q": (lambda: four_quarters("bop_gdp6_q", freq="Q", unit="PC_GDP", s_adj="NSA", bop_item="CA", stk_flow="BAL", partner="WRL_REST"), None),
     # The sector accounts, because the quarterly table on public finances (gov_10q_ggnfa) lacks 2024 and 2025 for Denmark

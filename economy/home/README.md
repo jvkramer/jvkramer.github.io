@@ -43,6 +43,12 @@ the script only when the page needs it.
 The result is `../statbank.json`. If a table fails or its numbers clash with the stored
 ones, the old numbers stay and the reason is printed.
 
+**Growth without pharma** needs an Excel file that is not in StatBank: "Særudtræk af tal for
+medicinalindustrien i dansk økonomi", linked from https://www.dst.dk/da/Statistik/emner/oekonomi/nationalregnskab.
+It is updated with every GDP release. Save it in the Downloads folder before running the script,
+which picks the newest one by the date in the file name. Without a new file the old numbers stay
+and the script says so. The file itself is not committed.
+
 **Public debt.** StatBank gives kroner. The script divides by GDP over four quarters from `NKN1`, as
 Eurostat does. The first time a series replaces Eurostat's copy it has to match it.
 

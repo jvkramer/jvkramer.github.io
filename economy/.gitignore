@@ -3,3 +3,4 @@ home/danish_data/
 home/danish_data.zip
 nowcast/bt.pkl
 __pycache__/
+home/*.xlsx

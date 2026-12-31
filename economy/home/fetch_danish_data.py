@@ -10,8 +10,12 @@ Per table it asks once for the description (small) and, if the table changed, on
 exactly the values listed below: about 30 small requests in all, a second apart.
 Other tables that could be useful are listed in TABLES.md. Do not add one here before
 the page uses it.
+
+Growth without pharma comes from an Excel file that is not in StatBank. Download it from the
+address below when new GDP figures come out; the script finds it in the Downloads folder.
 """
-import csv, datetime as dt, io, json, os, ssl, sys, time, urllib.error, urllib.request
+import csv, datetime as dt, glob, io, json, os, re, ssl, sys, time, urllib.error, urllib.request, zipfile
+import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.dont_write_bytecode = True
@@ -21,6 +25,9 @@ OUT = os.path.join(os.path.dirname(HERE), "statbank.json")
 API = "https://api.statbank.dk/v1/"
 NB_BANK = "s9/"                 # Danmarks Nationalbank's own StatBank lives under this address
 PAUSE = 1.0
+PHARMA = "Medicinalindustrien"  # the name the page gives the Excel file as a source
+PHARMA_PAGE = "https://www.dst.dk/da/Statistik/emner/oekonomi/nationalregnskab"
+FOLDERS = (os.path.join(os.path.expanduser("~"), "Downloads"), HERE)
 
 NA = {"gdp": "B1GQK", "cons": "P31S1MD", "gov": "P3S13D", "inv": "P51GD", "exp": "P6D", "imp": "P7K"}
 # Industries in the 20-grouping of DB25. TUV is three small ones together
@@ -95,6 +102,43 @@ def line(table, d, since, updated, digits=None):
     p = [x for x in sorted(d) if x >= since]
     return record(table, p[0], [d[x] if digits is None or d[x] is None else round(d[x], digits) for x in p], updated)
 
+def newest_extract():
+    """(date, file) of the newest "Særudtræk af tal for medicinalindustrien", or None. The date is in the file name."""
+    found = []
+    for path in (p for folder in FOLDERS for p in glob.glob(os.path.join(glob.escape(folder), "*.xlsx"))):
+        if "medicinalindustri" not in os.path.basename(path).lower(): continue
+        d = re.search(r"(\d{1,2})-(\d{1,2})-(20\d\d)", os.path.basename(path))
+        found.append((f"{d[3]}-{int(d[2]):02d}-{int(d[1]):02d}" if d else dt.date.fromtimestamp(os.path.getmtime(path)).isoformat(), path))
+    return max(found, default=None)
+
+def read_extract(path):
+    """Pharma's value added, not adjusted for season: ({quarter: DKK billion}, {quarter: volume index})."""
+    ns = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
+    with zipfile.ZipFile(path) as z:
+        text = ["".join(t.text or "" for t in si.iterfind(".//m:t", ns)) for si in ET.fromstring(z.read("xl/sharedStrings.xml")).iterfind("m:si", ns)]
+        sheet = ET.fromstring(z.read("xl/worksheets/sheet1.xml"))
+    rows = []
+    for r in sheet.iterfind(".//m:row", ns):
+        cells = {re.match("[A-Z]+", c.get("r"))[0]: (c.get("t"), c.findtext("m:v", None, ns)) for c in r.iterfind("m:c", ns)}
+        rows.append({k: text[int(v)].strip() if t == "s" else v for k, (t, v) in cells.items() if v is not None})
+    quarter = next({k: v.replace("K", "-Q") for k, v in r.items() if re.fullmatch(r"20\d\dK[1-4]", v)} for r in rows if "2019K1" in r.values())
+    at = next(i for i, r in enumerate(rows) if r.get("A") == "BVT for medicinalindustri")
+    cash, volume = rows[at + 1], rows[at + 2]
+    if not cash["A"].startswith("Løbende priser, mio") or not volume["A"].startswith("Kædede værdier"): raise ValueError("the rows of the Excel file have moved")
+    return {q: float(cash[k]) / 1000 for k, q in quarter.items()}, {q: float(volume[k]) for k, q in quarter.items()}
+
+def without_pharma(gdp_cash, gdp_real, cash, volume):
+    """GDP less pharma's value added, percent above the 2019 average. Both are put in last year's prices,
+    subtracted, and the growth is chained. For whole years that gives the same as Eurostat's yearly figures."""
+    of = lambda d, y: [d[f"{y}-Q{i}"] for i in (1, 2, 3, 4)]
+    level = {f"2018-Q{i}": 1.0 for i in (1, 2, 3, 4)}
+    for q in sorted(q for q in volume if q >= "2019" and q in gdp_real):
+        y = int(q[:4]) - 1
+        old = lambda now, c, v: now[q] * sum(of(c, y)) / sum(of(v, y))
+        level[q] = (old(gdp_real, gdp_cash, gdp_real) - old(volume, cash, volume)) / (sum(of(gdp_cash, y)) - sum(of(cash, y))) * sum(of(level, y))
+    base = sum(of(level, 2019)) / 4
+    return {q: (v / base - 1) * 100 for q, v in level.items() if q >= "2019"}
+
 # Each builder turns the rows of its tables into the series the page reads
 def accounts(R, upd, series):
     d, u, out = R["NKN1"], upd["NKN1"], {}
@@ -106,7 +150,7 @@ def accounts(R, upd, series):
         out[f"{k}_qoq"] = line("NKN1", growth(c, 1), "2022-Q1", u, 1)
         out[f"{k}_yoy"] = line("NKN1", growth(c, 4), "2022-Q1", u, 1)
         out[f"cp_{k}"] = line("NKN1", cash(c), "2025-Q1", u)
-    for k in ("gdp", "cons", "gov"):                      # percent above the 2019 average
+    for k in ("gdp", "cons", "gov", "exp"):               # percent above the 2019 average
         base = sum(real(NA[k])[f"2019-Q{i}"] for i in (1, 2, 3, 4)) / 4
         out[f"{k}_2019"] = line("NKN1", {p: (v / base - 1) * 100 for p, v in real(NA[k]).items()}, "2019-Q1", u, 1)
     year = lambda s, i: sum(s[p] for p in q[i - 3:i + 1])
@@ -114,6 +158,10 @@ def accounts(R, upd, series):
     for k, c in KIND.items():                             # percent of GDP over four quarters
         out[f"inv_{k}"] = line("NKN1", {p: year(cash(c), i) / year(cash("B1GQK"), i) * 100 for i, p in enumerate(q) if i >= 3}, "2015-Q1", u, 2)
         out[f"inv_{k}_yoy"] = line("NKN1", growth(c, 4), "2022-Q1", u, 1)
+    extract = newest_extract()
+    if extract:
+        try: out["rest_2019"] = line(PHARMA, without_pharma(cash("B1GQK"), real("B1GQK"), *read_extract(extract[1])), "2019-Q1", extract[0], 1)
+        except Exception as e: print(f"  FAILED  {os.path.basename(extract[1])}: {type(e).__name__}: {e}. GDP itself is fine")
     return out
 
 def of_gdp(million, series):
@@ -187,6 +235,8 @@ def main():
     stamps, series = dict(old["tables"]), dict(old["series"])
     with open(os.path.join(os.path.dirname(HERE), "data.json"), encoding="utf-8") as f: euro = json.load(f)["series"]
     changed = failed = 0
+    extract, had = newest_extract(), series.get("rest_2019", {}).get("updated", "")
+    if extract and extract[0] > had: stamps.pop("NKN1", None)          # a new Excel file: work out GDP again
     for tables, build, *made in JOBS:
         name = " and ".join(tables)
         try:
@@ -205,7 +255,7 @@ def main():
         except Exception as e:                            # keep the old numbers of this table
             failed += 1; print(f"  FAILED  {name}: {type(e).__name__}: {e}")
     if changed:
-        series = {k: r for k, r in series.items() if r["dataset"] in TABLES}; stamps = {t: d for t, d in stamps.items() if t in TABLES}   # drop what is no longer used
+        series = {k: r for k, r in series.items() if r["dataset"] in TABLES or r["dataset"] == PHARMA}; stamps = {t: d for t, d in stamps.items() if t in TABLES}   # drop what is no longer used
         tmp = OUT + ".tmp"
         with open(tmp, "w", encoding="utf-8", newline="\n") as f:
             f.write('{"tables":%s,"series":{\n' % json.dumps(stamps))
@@ -213,6 +263,8 @@ def main():
         os.replace(tmp, OUT)
         print("\nWrote economy/statbank.json. To publish:\n  git add ../statbank.json\n  git commit -m \"Economy: refresh StatBank data\"\n  git push")
     else: print("\nNothing new, no file written.")
+    if stamps.get("NKN1", "")[:10] > series.get("rest_2019", {}).get("updated", ""):
+        print(f"\nGrowth without pharma is older than the GDP figures. To update it, download the Excel file\n\"Særudtræk af tal for medicinalindustrien\" from {PHARMA_PAGE}\nand run this again. The rest can be published without it.")
     return 1 if failed else 0
 
 if __name__ == "__main__":

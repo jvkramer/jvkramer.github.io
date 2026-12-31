@@ -132,7 +132,10 @@ The page prints a date with each figure, so an old number is visible as old.
 Each topic uses a single definition across the whole page, so figures never
 disagree at first glance. Keep it that way when adding charts:
 
-- Growth: GDP, never value added. Growth without pharma is GDP minus pharma's value added.
+- Growth: GDP, never value added. Growth without pharma (`rest_2019`) is GDP minus pharma's value added, by quarter.
+  Pharma comes from Statistics Denmark's Excel extract, which the home script reads (see `home/README.md`).
+- GDP since 2019: always percent above the 2019 average, by quarter, so the key figures, the question about pharma
+  and both charts show the same number.
 - Other measures of growth: GDP comes first and is the same number as everywhere else. The GDP price index is left out on purpose: in Denmark it mostly follows export prices and would disagree with inflation.
 - Prices: the EU-harmonised index, not the national one.
 - Unemployment: the Danish registered rate (AUS07). The EU survey rate appears only under Sources and method.
