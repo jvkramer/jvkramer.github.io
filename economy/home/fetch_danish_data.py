@@ -7,7 +7,7 @@
 Run it from the repository, on a connection in Denmark or a Danish VPN: StatBank does
 not answer GitHub's servers, nor a connection in Portugal. Needs Python 3.8+ and nothing else. No login or key.
 Per table it asks once for the description (small) and, if the table changed, once for
-exactly the values listed below: about 34 small requests in all, a second apart.
+exactly the values listed below: about 30 small requests in all, a second apart.
 Other tables that could be useful are listed in TABLES.md. Do not add one here before
 the page uses it.
 """
@@ -32,8 +32,6 @@ KIND = {"ip": "P51GD_N117", "build": "P51GD_N112", "mach": "P51GD_N11N", "homes"
 # stands for the only other one, whatever it is called.
 TABLES = {
     "NKN1": ("2014K1", {"TRANSAKT": [*NA.values(), *KIND.values()], "PRISENHED": ["V_M", "LKV_M"], "SÆSON": ["Y"]}),
-    "LSK14": ("2010K1", {"BRANCHEDB2520": ["A-V"], "ENHED": ["ALS"]}),
-    "LSK12": ("2026K1", {"REGION": ["001"], "ENHED": ["ALS"], "SEKTOR": ["1040"]}),
     "AUS07": ("2010M01", {"YD": ["TOT"], "SAESONFAK": ["9"]}),
     "LBESK103": (f"{dt.date.today() - dt.timedelta(days=490):%YM%m}", {"*": SECTORS}),      # enough for a change on the year
     "LBESK104": ("2018M01", {"SEKTOR": ["1000"]}),
@@ -140,11 +138,6 @@ def sectors(R, upd, series):
     if abs(everyone / total - 1) > 0.01: raise ValueError(f"the industries add up to {everyone:.0f}, all employees are {total:.0f}")
     return {f"emp_{c}": line("LBESK103", v, start, upd["LBESK103"]) for c, v in d.items()}
 
-def vacancies(R, upd, series):
-    """Private sector throughout. From 2026 the total in LSK14 also counts public workplaces."""
-    old, new = R["LSK14"][("A-V", "ALS")], R["LSK12"][("001", "ALS", "1040")]
-    return {"vacancies": line("LSK12", {**{p: v for p, v in old.items() if p < "2026"}, **new}, "2010-Q1", upd["LSK12"])}
-
 def official_rate(R, upd, series):
     d = {p: v for p, v in R["DNRENTD"][("OFONAA", "DK", "E")].items() if v is not None}
     days = sorted(d); i = len(days) - 1
@@ -174,7 +167,6 @@ JOBS = [
     one("FORV1", "confidence_dst", ("F1",), "2022-01"),
     (("EDP6",), debt),
     (("OFF22",), net_assets),
-    (("LSK14", "LSK12"), vacancies),
     one("AUS07", "unemployment", ("TOT", "9"), "2010-01"),
     one("LBESK104", "employees", ("1000",), "2018-01"),
     (("LBESK103",), sectors),
@@ -213,6 +205,7 @@ def main():
         except Exception as e:                            # keep the old numbers of this table
             failed += 1; print(f"  FAILED  {name}: {type(e).__name__}: {e}")
     if changed:
+        series = {k: r for k, r in series.items() if r["dataset"] in TABLES}; stamps = {t: d for t, d in stamps.items() if t in TABLES}   # drop what is no longer used
         tmp = OUT + ".tmp"
         with open(tmp, "w", encoding="utf-8", newline="\n") as f:
             f.write('{"tables":%s,"series":{\n' % json.dumps(stamps))

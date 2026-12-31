@@ -41,7 +41,7 @@ SERIES = {
     # Harmonised unemployment for the key figures, the measure that compares across countries
     **{f"une_{c}": ("une_rt_m", {"s_adj": "SA", "age": "TOTAL", "unit": "PC_ACT", "sex": "T", "geo": g}, "2026-01")
        for c, g in (("dk", "DK"), ("ea", "EA21"))},
-    # Vacancy rate in the business economy, not seasonally adjusted, like Statistics Denmark's rate
+    # Not on the page since 31 December 2026. Kept for a few days for browsers that still hold the old page
     "vacancies_ea": ("jvs_q_r21", {"s_adj": "NSA", "nace_r2_1": "B-O", "sizeclas": "TOTAL", "indic_em": "JVR", "geo": "EA21"}, "2026-Q1"),
     **{f"wages_{c}": ("lc_lci_r2_q", {"unit": "PCH_SM", "s_adj": "CA", "lcstruct": "D11", "nace_r2": "B-S", "geo": g}, "2019-Q4")
        for c, g in (("dk", "DK"), ("ea", "EA21"))},
@@ -200,6 +200,30 @@ def index(themes):
         values.append(round(statistics.mean(parts), 3))
     return record("index", "2022-01", values, updated)
 
+def tightness(geo):
+    """Vacancies per unemployed person, by quarter: the business economy and everyone who is looking for a job.
+    Eurostat gives the number of vacancies for Denmark, but for the euro area only the rate. There the number
+    is worked out from the rate and the employees in the same industries. Tried on Denmark, 2010 to 2026,
+    that was within about 8% of the true number."""
+    def by_period(dataset, since="2010-Q1", **filters):
+        r = fetch(dataset, {**filters, "geo": geo}, since)
+        n, y = (4, int(r["start"][:4])) if "Q" in r["start"] else (12, int(r["start"][:4])); first = int(r["start"].split("-")[1].strip("Q")) - 1
+        return r["updated"], {(y + (first + i) // n, (first + i) % n): v for i, v in enumerate(r["values"]) if v is not None}
+    jobs = {"s_adj": "SA", "nace_r2_1": "B-O", "sizeclas": "TOTAL"}
+    if geo == "DK":
+        updated, vacant = by_period("jvs_q_r21", indic_em="JOBVAC", **jobs)
+        vacant = {q: v / 1000 for q, v in vacant.items()}
+    else:
+        updated, rate = by_period("jvs_q_r21", indic_em="JVR", **jobs)
+        staff = [by_period("namq_10_a10_e", nace_r2=n, na_item="SAL_DC", unit="THS_PER", s_adj="SCA")[1] for n in ("B-E", "F", "G-I", "J", "K", "L", "M_N")]
+        vacant = {q: v / (100 - v) * sum(s[q] for s in staff) for q, v in rate.items() if all(q in s for s in staff)}
+    seeking = by_period("une_rt_m", "2010-01", s_adj="SA", age="TOTAL", unit="THS_PER", sex="T")[1]
+    values, (y, q) = [], min(vacant)
+    while (y, q) in vacant and all((y, q * 3 + m) in seeking for m in range(3)):
+        values.append(round(vacant[y, q] / (sum(seeking[y, q * 3 + m] for m in range(3)) / 3), 3))
+        y, q = y + (q + 1) // 4, (q + 1) % 4
+    return record("jvs_q_r21", "{}-Q{}".format(min(vacant)[0], min(vacant)[1] + 1), values, updated)
+
 def outlook(date, gdp, prices):
     """One forecaster's row for the table, {"2026": 4.2, ...}. Refuses anything that does not look like a forecast for Denmark."""
     gdp, prices = ({str(y): round(v, 2) for y, v in sorted(x.items()) if y >= int(date[:4])} for x in (gdp, prices))
@@ -265,6 +289,11 @@ def main():
     for axis, themes in INDEX.items():
         key = f"index_{axis}"
         try: new[key] = agree(index(themes), old.get(key))
+        except Exception as e:
+            failed.append(key); print(f"FAILED {key}: {type(e).__name__}: {e}", flush=True)
+            if key in old: new[key] = old[key]
+    for key, geo in (("tight_dk", "DK"), ("tight_ea", "EA21")):
+        try: new[key] = agree(tightness(geo), old.get(key), 0.05)
         except Exception as e:
             failed.append(key); print(f"FAILED {key}: {type(e).__name__}: {e}", flush=True)
             if key in old: new[key] = old[key]

@@ -32,7 +32,9 @@ these until the page uses them. Look a table up at `https://www.statbank.dk/<tab
 
 | Table | What | Period |
 |---|---|---|
-| `LSK15` | Vacancies adjusted for season. Check for the 2026 break described in README | 2010Q1 to 2026Q3 |
+| `LSK14` | Vacancies, number and rate. From 2026 the total also counts public workplaces, half as many again | 2010Q1 to 2026Q3 |
+| `LSK12` | Vacancies by sector: the private sector from 2026 on | 2026Q1 to 2026Q3 |
+| `LSK15` | Vacancies adjusted for season. Check for the same break in 2026 | 2010Q1 to 2026Q3 |
 | `AKU101K` | Labour force survey | 2008Q1 to 2026Q3 |
 | `SBLON10` | Wage index | 2016Q1 to 2026Q3 |
 

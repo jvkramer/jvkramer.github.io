@@ -17,8 +17,8 @@ is not the cause. Statistics Denmark has not confirmed the limit.
 Add `--all` to fetch every table on the list again. Run it on the morning new figures come out (08:00
 Danish time) if the page should be current the same day: unemployment, inflation and GDP matter most.
 
-**It downloads only what the page uses**: 17 tables, about 2,600 numbers, 34 small
-requests a second apart. When nothing changed it asks 17 short questions and stops.
+**It downloads only what the page uses**: 15 tables, about 2,500 numbers, 30 small
+requests a second apart. When nothing changed it asks 15 short questions and stops.
 Please keep it that way. Other useful tables are described in `TABLES.md`; add one to
 the script only when the page needs it.
 
@@ -30,7 +30,6 @@ the script only when the page needs it.
 | `FORV1` | Consumer confidence, Statistics Denmark's own index |
 | `EDP6` | Gross public debt |
 | `OFF22` | What the public sector owns and owes: net debt |
-| `LSK14`, `LSK12` | Vacancies, private sector (see below) |
 | `AUS07` | Registered unemployment |
 | `LBESK104` | Employees, and the change from month to month |
 | `LBESK103` | Employees by industry: the two largest gains and losses |
@@ -46,10 +45,6 @@ ones, the old numbers stay and the reason is printed.
 
 **Public debt.** StatBank gives kroner. The script divides by GDP over four quarters from `NKN1`, as
 Eurostat does. The first time a series replaces Eurostat's copy it has to match it.
-
-**Vacancies.** From 2026 the total in `LSK14` also counts public workplaces, which lifts
-the number of vacancies by half without any change in the economy. The script uses
-`LSK14` up to 2025 and the private sector in `LSK12` after that.
 
 **The Expectations Survey** is not in StatBank's own catalogue but in Danmarks
 Nationalbank's separate bank, nationalbanken.statbank.dk. The API serves it under

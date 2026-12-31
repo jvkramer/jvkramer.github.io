@@ -136,7 +136,9 @@ disagree at first glance. Keep it that way when adding charts:
 - Other measures of growth: GDP comes first and is the same number as everywhere else. The GDP price index is left out on purpose: in Denmark it mostly follows export prices and would disagree with inflation.
 - Prices: the EU-harmonised index, not the national one.
 - Unemployment: the Danish registered rate (AUS07). The EU survey rate appears only under Sources and method.
-- Vacancies: the private sector only, because public workplaces joined the total in 2026.
+- Vacancies: per unemployed person (`tight_dk`, `tight_ea`), worked out in `update.py` (`tightness`) the same way
+  for both: business economy, harmonised unemployed. Do not set it beside a number based on the registered
+  unemployed, who are less than half as many.
 - Investment by type: percent of GDP over four quarters, because single patent purchases swing a quarter.
 - Everything about investment is over GDP. Do not mix in shares of investment or growth rates: the
   parts then no longer add up to the investment line in "What drove GDP".
