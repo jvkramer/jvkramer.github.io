@@ -1,5 +1,9 @@
 # Downloads and scratch files stay on the computer that made them.
-# The Danish download in home/danish_data/ is committed. The zip only repeats it.
+# The Danish download is committed, except Finans Danmark's part (FD): its terms for
+# republishing are not settled. The zip stays out because it contains that part too.
+home/danish_data/data/FD_*
+home/danish_data/meta/FD_*
+home/danish_data/catalogue_FD.json
 home/danish_data.zip
 nowcast/bt.pkl
 __pycache__/
