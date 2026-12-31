@@ -1,0 +1,410 @@
+{
+ "id": "LSK14",
+ "text": "Job vacancies",
+ "description": "Job vacancies by industry (DB25 20-grouping), unit and time",
+ "unit": "-",
+ "suppressedDataValue": "0",
+ "updated": "2026-11-27T08:00:00",
+ "active": true,
+ "contacts": [
+  {
+   "name": "Monica Wiese Christensen",
+   "phone": "+4521733469",
+   "mail": "mwc@dst.dk"
+  }
+ ],
+ "documentation": {
+  "id": "054e5379-09b3-4d2b-9780-479c5d7a94a4",
+  "url": "https://www.dst.dk/documentationofstatistics/054e5379-09b3-4d2b-9780-479c5d7a94a4"
+ },
+ "footnote": {
+  "text": "Industry A - Agriculture, forestry and fishing is not included in the statistics&apos; population. Industries P to TUV are not included in the statistics&apos; the population for the period 2010-2025.  In the first quarter of 2026, the statistics changed from Danish Industrial Classification 2007 (DB07) to Danish Industrial Classification 2025 (DB25). The figures from the first quarter of 2010 up to and including the fourth quarter of 2025 have been converted using a distribution key. The conversion has no impact on direct comparability, but the number of job vacancies within each industry grouping in the former period is subject to increased uncertainty.",
+  "mandatory": true
+ },
+ "variables": [
+  {
+   "id": "BRANCHEDB2520",
+   "text": "industry (DB25 20-grouping)",
+   "elimination": true,
+   "time": false,
+   "values": [
+    {
+     "id": "A-V",
+     "text": "A-V Industry, total"
+    },
+    {
+     "id": "A",
+     "text": "A Agriculture, forestry and fishing"
+    },
+    {
+     "id": "B",
+     "text": "B Mining and quarrying"
+    },
+    {
+     "id": "C",
+     "text": "C Manufacturing"
+    },
+    {
+     "id": "D",
+     "text": "D Energy supply"
+    },
+    {
+     "id": "E",
+     "text": "E Water supply, sewage and waste management"
+    },
+    {
+     "id": "F",
+     "text": "F Construction and civil engineering"
+    },
+    {
+     "id": "G",
+     "text": "G Wholesale and retail trade"
+    },
+    {
+     "id": "H",
+     "text": "H Transport"
+    },
+    {
+     "id": "I",
+     "text": "I Accommodation and restaurants"
+    },
+    {
+     "id": "J",
+     "text": "J Publishing and media production"
+    },
+    {
+     "id": "K",
+     "text": "K IT and telecommunications"
+    },
+    {
+     "id": "L",
+     "text": "L Finance and insurance"
+    },
+    {
+     "id": "M",
+     "text": "M Trade, rental and management of real estate"
+    },
+    {
+     "id": "N",
+     "text": "N Consulting, research and development"
+    },
+    {
+     "id": "O",
+     "text": "O Administrative and support activities"
+    },
+    {
+     "id": "P",
+     "text": "P Public administration and safety"
+    },
+    {
+     "id": "Q",
+     "text": "Q Education"
+    },
+    {
+     "id": "R",
+     "text": "R Health and social work"
+    },
+    {
+     "id": "S",
+     "text": "S Culture, sport and leisure"
+    },
+    {
+     "id": "TUV",
+     "text": "TUV Organisations, auto repair and personal services"
+    }
+   ]
+  },
+  {
+   "id": "ENHED",
+   "text": "unit",
+   "elimination": false,
+   "time": false,
+   "values": [
+    {
+     "id": "LS",
+     "text": "Job vacancies (number)"
+    },
+    {
+     "id": "ALS",
+     "text": "Job vacancy rate (per cent)"
+    }
+   ]
+  },
+  {
+   "id": "Tid",
+   "text": "time",
+   "elimination": false,
+   "time": true,
+   "values": [
+    {
+     "id": "2010K1",
+     "text": "2010Q1"
+    },
+    {
+     "id": "2010K2",
+     "text": "2010Q2"
+    },
+    {
+     "id": "2010K3",
+     "text": "2010Q3"
+    },
+    {
+     "id": "2010K4",
+     "text": "2010Q4"
+    },
+    {
+     "id": "2011K1",
+     "text": "2011Q1"
+    },
+    {
+     "id": "2011K2",
+     "text": "2011Q2"
+    },
+    {
+     "id": "2011K3",
+     "text": "2011Q3"
+    },
+    {
+     "id": "2011K4",
+     "text": "2011Q4"
+    },
+    {
+     "id": "2012K1",
+     "text": "2012Q1"
+    },
+    {
+     "id": "2012K2",
+     "text": "2012Q2"
+    },
+    {
+     "id": "2012K3",
+     "text": "2012Q3"
+    },
+    {
+     "id": "2012K4",
+     "text": "2012Q4"
+    },
+    {
+     "id": "2013K1",
+     "text": "2013Q1"
+    },
+    {
+     "id": "2013K2",
+     "text": "2013Q2"
+    },
+    {
+     "id": "2013K3",
+     "text": "2013Q3"
+    },
+    {
+     "id": "2013K4",
+     "text": "2013Q4"
+    },
+    {
+     "id": "2014K1",
+     "text": "2014Q1"
+    },
+    {
+     "id": "2014K2",
+     "text": "2014Q2"
+    },
+    {
+     "id": "2014K3",
+     "text": "2014Q3"
+    },
+    {
+     "id": "2014K4",
+     "text": "2014Q4"
+    },
+    {
+     "id": "2015K1",
+     "text": "2015Q1"
+    },
+    {
+     "id": "2015K2",
+     "text": "2015Q2"
+    },
+    {
+     "id": "2015K3",
+     "text": "2015Q3"
+    },
+    {
+     "id": "2015K4",
+     "text": "2015Q4"
+    },
+    {
+     "id": "2016K1",
+     "text": "2016Q1"
+    },
+    {
+     "id": "2016K2",
+     "text": "2016Q2"
+    },
+    {
+     "id": "2016K3",
+     "text": "2016Q3"
+    },
+    {
+     "id": "2016K4",
+     "text": "2016Q4"
+    },
+    {
+     "id": "2017K1",
+     "text": "2017Q1"
+    },
+    {
+     "id": "2017K2",
+     "text": "2017Q2"
+    },
+    {
+     "id": "2017K3",
+     "text": "2017Q3"
+    },
+    {
+     "id": "2017K4",
+     "text": "2017Q4"
+    },
+    {
+     "id": "2018K1",
+     "text": "2018Q1"
+    },
+    {
+     "id": "2018K2",
+     "text": "2018Q2"
+    },
+    {
+     "id": "2018K3",
+     "text": "2018Q3"
+    },
+    {
+     "id": "2018K4",
+     "text": "2018Q4"
+    },
+    {
+     "id": "2019K1",
+     "text": "2019Q1"
+    },
+    {
+     "id": "2019K2",
+     "text": "2019Q2"
+    },
+    {
+     "id": "2019K3",
+     "text": "2019Q3"
+    },
+    {
+     "id": "2019K4",
+     "text": "2019Q4"
+    },
+    {
+     "id": "2020K1",
+     "text": "2020Q1"
+    },
+    {
+     "id": "2020K2",
+     "text": "2020Q2"
+    },
+    {
+     "id": "2020K3",
+     "text": "2020Q3"
+    },
+    {
+     "id": "2020K4",
+     "text": "2020Q4"
+    },
+    {
+     "id": "2021K1",
+     "text": "2021Q1"
+    },
+    {
+     "id": "2021K2",
+     "text": "2021Q2"
+    },
+    {
+     "id": "2021K3",
+     "text": "2021Q3"
+    },
+    {
+     "id": "2021K4",
+     "text": "2021Q4"
+    },
+    {
+     "id": "2022K1",
+     "text": "2022Q1"
+    },
+    {
+     "id": "2022K2",
+     "text": "2022Q2"
+    },
+    {
+     "id": "2022K3",
+     "text": "2022Q3"
+    },
+    {
+     "id": "2022K4",
+     "text": "2022Q4"
+    },
+    {
+     "id": "2023K1",
+     "text": "2023Q1"
+    },
+    {
+     "id": "2023K2",
+     "text": "2023Q2"
+    },
+    {
+     "id": "2023K3",
+     "text": "2023Q3"
+    },
+    {
+     "id": "2023K4",
+     "text": "2023Q4"
+    },
+    {
+     "id": "2024K1",
+     "text": "2024Q1"
+    },
+    {
+     "id": "2024K2",
+     "text": "2024Q2"
+    },
+    {
+     "id": "2024K3",
+     "text": "2024Q3"
+    },
+    {
+     "id": "2024K4",
+     "text": "2024Q4"
+    },
+    {
+     "id": "2025K1",
+     "text": "2025Q1"
+    },
+    {
+     "id": "2025K2",
+     "text": "2025Q2"
+    },
+    {
+     "id": "2025K3",
+     "text": "2025Q3"
+    },
+    {
+     "id": "2025K4",
+     "text": "2025Q4"
+    },
+    {
+     "id": "2026K1",
+     "text": "2026Q1"
+    },
+    {
+     "id": "2026K2",
+     "text": "2026Q2"
+    },
+    {
+     "id": "2026K3",
+     "text": "2026Q3"
+    }
+   ]
+  }
+ ]
+}

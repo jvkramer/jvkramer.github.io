@@ -1,0 +1,310 @@
+{
+ "id": "SBLON2",
+ "text": "Standardised index of average earnings",
+ "description": "Standardised index of average earnings by occupation, sector, unit and time",
+ "unit": "Index",
+ "suppressedDataValue": "0",
+ "updated": "2026-12-21T08:00:00",
+ "active": true,
+ "contacts": [
+  {
+   "name": "Eva Borg",
+   "phone": "+4524785357",
+   "mail": "evb@dst.dk"
+  }
+ ],
+ "documentation": {
+  "id": "48d1dae1-0823-43db-91a8-6267262048c0",
+  "url": "https://www.dst.dk/documentationofstatistics/48d1dae1-0823-43db-91a8-6267262048c0"
+ },
+ "footnote": {
+  "text": "During the period from 30 November to 18 December 2026 (both dates inclusive), there was an error in the index of average earnings for Q3 2026. Both the overall index of average earnings for all sectors and a number of sub-indices were affected by the error. SBLON2 was republished on 21 December 2026. The indices affected by the error are listed in [this correction list](https://www.dst.dk/ext/arbe/SBLON2_retteliste--pdf)    \r\n \r\n The index values and rates of increase shown are rounded, therefore further calculations based on these may yield results that differ from the results of the same calculations made on non-rounded values. \r\n \r\n [Read more about indexation.](https://www.dst.dk/en/informationsservice/oss/indeksregulering)",
+  "mandatory": true
+ },
+ "variables": [
+  {
+   "id": "ARBFUNK",
+   "text": "occupation",
+   "elimination": false,
+   "time": false,
+   "values": [
+    {
+     "id": "TOT",
+     "text": "TOT Total"
+    },
+    {
+     "id": "0",
+     "text": "0 Armed forces occupations"
+    },
+    {
+     "id": "1",
+     "text": "1 Managers"
+    },
+    {
+     "id": "2",
+     "text": "2 Professionals"
+    },
+    {
+     "id": "3",
+     "text": "3 Technicians and associate professionals"
+    },
+    {
+     "id": "4",
+     "text": "4 Clerical support workers"
+    },
+    {
+     "id": "5",
+     "text": "5 Service and sales workers"
+    },
+    {
+     "id": "6",
+     "text": "6 Skilled agricultural, forestry and fishery workers"
+    },
+    {
+     "id": "7",
+     "text": "7 Craft and related trades workers"
+    },
+    {
+     "id": "8",
+     "text": "8 Plant and machine operators, and assemblers"
+    },
+    {
+     "id": "9",
+     "text": "9 Elementary occupations"
+    }
+   ]
+  },
+  {
+   "id": "SEKTOR",
+   "text": "sector",
+   "elimination": true,
+   "time": false,
+   "values": [
+    {
+     "id": "1000",
+     "text": "All sectors"
+    },
+    {
+     "id": "1032",
+     "text": "General government"
+    },
+    {
+     "id": "1016",
+     "text": "Government including social security funds"
+    },
+    {
+     "id": "1018",
+     "text": "Municipal and regional government total"
+    },
+    {
+     "id": "1020",
+     "text": "Regional government"
+    },
+    {
+     "id": "1025",
+     "text": "Municipal government"
+    },
+    {
+     "id": "1046",
+     "text": "Corporations and organizations"
+    }
+   ]
+  },
+  {
+   "id": "VARIA1",
+   "text": "unit",
+   "elimination": false,
+   "time": false,
+   "values": [
+    {
+     "id": "100",
+     "text": "Index"
+    },
+    {
+     "id": "215",
+     "text": "Percentage change compared to the same quarter last year (per cent)"
+    }
+   ]
+  },
+  {
+   "id": "Tid",
+   "text": "time",
+   "elimination": false,
+   "time": true,
+   "values": [
+    {
+     "id": "2016K1",
+     "text": "2016Q1"
+    },
+    {
+     "id": "2016K2",
+     "text": "2016Q2"
+    },
+    {
+     "id": "2016K3",
+     "text": "2016Q3"
+    },
+    {
+     "id": "2016K4",
+     "text": "2016Q4"
+    },
+    {
+     "id": "2017K1",
+     "text": "2017Q1"
+    },
+    {
+     "id": "2017K2",
+     "text": "2017Q2"
+    },
+    {
+     "id": "2017K3",
+     "text": "2017Q3"
+    },
+    {
+     "id": "2017K4",
+     "text": "2017Q4"
+    },
+    {
+     "id": "2018K1",
+     "text": "2018Q1"
+    },
+    {
+     "id": "2018K2",
+     "text": "2018Q2"
+    },
+    {
+     "id": "2018K3",
+     "text": "2018Q3"
+    },
+    {
+     "id": "2018K4",
+     "text": "2018Q4"
+    },
+    {
+     "id": "2019K1",
+     "text": "2019Q1"
+    },
+    {
+     "id": "2019K2",
+     "text": "2019Q2"
+    },
+    {
+     "id": "2019K3",
+     "text": "2019Q3"
+    },
+    {
+     "id": "2019K4",
+     "text": "2019Q4"
+    },
+    {
+     "id": "2020K1",
+     "text": "2020Q1"
+    },
+    {
+     "id": "2020K2",
+     "text": "2020Q2"
+    },
+    {
+     "id": "2020K3",
+     "text": "2020Q3"
+    },
+    {
+     "id": "2020K4",
+     "text": "2020Q4"
+    },
+    {
+     "id": "2021K1",
+     "text": "2021Q1"
+    },
+    {
+     "id": "2021K2",
+     "text": "2021Q2"
+    },
+    {
+     "id": "2021K3",
+     "text": "2021Q3"
+    },
+    {
+     "id": "2021K4",
+     "text": "2021Q4"
+    },
+    {
+     "id": "2022K1",
+     "text": "2022Q1"
+    },
+    {
+     "id": "2022K2",
+     "text": "2022Q2"
+    },
+    {
+     "id": "2022K3",
+     "text": "2022Q3"
+    },
+    {
+     "id": "2022K4",
+     "text": "2022Q4"
+    },
+    {
+     "id": "2023K1",
+     "text": "2023Q1"
+    },
+    {
+     "id": "2023K2",
+     "text": "2023Q2"
+    },
+    {
+     "id": "2023K3",
+     "text": "2023Q3"
+    },
+    {
+     "id": "2023K4",
+     "text": "2023Q4"
+    },
+    {
+     "id": "2024K1",
+     "text": "2024Q1"
+    },
+    {
+     "id": "2024K2",
+     "text": "2024Q2"
+    },
+    {
+     "id": "2024K3",
+     "text": "2024Q3"
+    },
+    {
+     "id": "2024K4",
+     "text": "2024Q4"
+    },
+    {
+     "id": "2025K1",
+     "text": "2025Q1"
+    },
+    {
+     "id": "2025K2",
+     "text": "2025Q2"
+    },
+    {
+     "id": "2025K3",
+     "text": "2025Q3"
+    },
+    {
+     "id": "2025K4",
+     "text": "2025Q4"
+    },
+    {
+     "id": "2026K1",
+     "text": "2026Q1"
+    },
+    {
+     "id": "2026K2",
+     "text": "2026Q2"
+    },
+    {
+     "id": "2026K3",
+     "text": "2026Q3"
+    }
+   ]
+  }
+ ]
+}

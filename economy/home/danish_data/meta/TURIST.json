@@ -1,0 +1,580 @@
+{
+ "id": "TURIST",
+ "text": "Overnight stay",
+ "description": "Overnight stay by type of overnight accommodations, region, nationality of the guest, period and time",
+ "unit": "Number",
+ "suppressedDataValue": "0",
+ "updated": "2026-12-11T08:00:00",
+ "active": true,
+ "contacts": [
+  {
+   "name": "Majbrit Holst",
+   "phone": "+4524940824",
+   "mail": "mbj@dst.dk"
+  }
+ ],
+ "documentation": {
+  "id": "ef9a83ae-26fa-4a56-8deb-3942712c202f",
+  "url": "https://www.dst.dk/documentationofstatistics/ef9a83ae-26fa-4a56-8deb-3942712c202f"
+ },
+ "footnote": null,
+ "variables": [
+  {
+   "id": "OVERNATF",
+   "text": "type of overnight accommodations",
+   "elimination": true,
+   "time": false,
+   "values": [
+    {
+     "id": "100",
+     "text": "All types"
+    },
+    {
+     "id": "110",
+     "text": "Hotels and Holiday resorts, total "
+    },
+    {
+     "id": "120",
+     "text": "Hotels"
+    },
+    {
+     "id": "130",
+     "text": "Holiday resorts "
+    },
+    {
+     "id": "140",
+     "text": "Camping sites"
+    },
+    {
+     "id": "150",
+     "text": "Youth hostels"
+    },
+    {
+     "id": "160",
+     "text": "Marinas"
+    },
+    {
+     "id": "170",
+     "text": "Holiday cottages"
+    }
+   ]
+  },
+  {
+   "id": "OMRÅDE",
+   "text": "region",
+   "elimination": true,
+   "time": false,
+   "map": "Denmark_rural_07",
+   "values": [
+    {
+     "id": "000",
+     "text": "All Denmark"
+    },
+    {
+     "id": "084",
+     "text": "Region Hovedstaden"
+    },
+    {
+     "id": "085",
+     "text": "Region Sjælland"
+    },
+    {
+     "id": "083",
+     "text": "Region Syddanmark"
+    },
+    {
+     "id": "082",
+     "text": "Region Midtjylland"
+    },
+    {
+     "id": "081",
+     "text": "Region Nordjylland"
+    },
+    {
+     "id": "01",
+     "text": "Province København By"
+    },
+    {
+     "id": "02",
+     "text": "Province Københavns Omegn"
+    },
+    {
+     "id": "03",
+     "text": "Province Nordsjælland"
+    },
+    {
+     "id": "04",
+     "text": "Province Bornholm"
+    },
+    {
+     "id": "05",
+     "text": "Province Østsjælland"
+    },
+    {
+     "id": "06",
+     "text": "Province Vest- og Sydsjælland"
+    },
+    {
+     "id": "07",
+     "text": "Province Fyn"
+    },
+    {
+     "id": "08",
+     "text": "Province Sydjylland"
+    },
+    {
+     "id": "09",
+     "text": "Province Østjylland"
+    },
+    {
+     "id": "10",
+     "text": "Province Vestjylland"
+    },
+    {
+     "id": "11",
+     "text": "Province  Nordjylland"
+    }
+   ]
+  },
+  {
+   "id": "NATION1",
+   "text": "nationality of the guest",
+   "elimination": true,
+   "time": false,
+   "values": [
+    {
+     "id": "TOT",
+     "text": "Total"
+    },
+    {
+     "id": "DAN",
+     "text": "Denmark"
+    },
+    {
+     "id": "UDLAN",
+     "text": "World outside Denmark"
+    },
+    {
+     "id": "BELU",
+     "text": "Belgium"
+    },
+    {
+     "id": "BUL",
+     "text": "Bulgaria"
+    },
+    {
+     "id": "CYP",
+     "text": "Cyprus"
+    },
+    {
+     "id": "EST",
+     "text": "Estonia"
+    },
+    {
+     "id": "FIN",
+     "text": "Finland"
+    },
+    {
+     "id": "FRA",
+     "text": "France"
+    },
+    {
+     "id": "FÆR",
+     "text": "Faeroe Islands"
+    },
+    {
+     "id": "GRÆ",
+     "text": "Greece"
+    },
+    {
+     "id": "GRØ",
+     "text": "Greenland"
+    },
+    {
+     "id": "HOL",
+     "text": "Netherlands"
+    },
+    {
+     "id": "IRL",
+     "text": "Ireland"
+    },
+    {
+     "id": "ISL",
+     "text": "Iceland"
+    },
+    {
+     "id": "ITA",
+     "text": "Italy"
+    },
+    {
+     "id": "KRO",
+     "text": "Croatia"
+    },
+    {
+     "id": "LET",
+     "text": "Latvia"
+    },
+    {
+     "id": "LIT",
+     "text": "Lithuania"
+    },
+    {
+     "id": "LUX",
+     "text": "Luxembourg"
+    },
+    {
+     "id": "MAL",
+     "text": "Malta"
+    },
+    {
+     "id": "NOR",
+     "text": "Norway"
+    },
+    {
+     "id": "POL",
+     "text": "Poland"
+    },
+    {
+     "id": "POR",
+     "text": "Portugal"
+    },
+    {
+     "id": "RUM",
+     "text": "Romania"
+    },
+    {
+     "id": "RUS",
+     "text": "Russia"
+    },
+    {
+     "id": "SCH",
+     "text": "Switzerland"
+    },
+    {
+     "id": "SLV",
+     "text": "Slovakia"
+    },
+    {
+     "id": "SLO",
+     "text": "Slovenia"
+    },
+    {
+     "id": "SPA",
+     "text": "Spain"
+    },
+    {
+     "id": "STO",
+     "text": "United Kingdom"
+    },
+    {
+     "id": "SVE",
+     "text": "Sweden"
+    },
+    {
+     "id": "TJR",
+     "text": "Czech Republic"
+    },
+    {
+     "id": "TYR",
+     "text": "Turkey"
+    },
+    {
+     "id": "TYS",
+     "text": "Germany"
+    },
+    {
+     "id": "UKR",
+     "text": "Ukraine"
+    },
+    {
+     "id": "UNG",
+     "text": "Hungary"
+    },
+    {
+     "id": "ØST",
+     "text": "Austria"
+    },
+    {
+     "id": "EUØ",
+     "text": "Rest of Europa"
+    },
+    {
+     "id": "SYD",
+     "text": "South Africa"
+    },
+    {
+     "id": "AFRX",
+     "text": "Africa without South Africa"
+    },
+    {
+     "id": "BRA",
+     "text": "Brazil"
+    },
+    {
+     "id": "CAN",
+     "text": "Canada"
+    },
+    {
+     "id": "USA",
+     "text": "USA"
+    },
+    {
+     "id": "AMØ",
+     "text": "South and Central America without Brazil"
+    },
+    {
+     "id": "KIN",
+     "text": "China"
+    },
+    {
+     "id": "JAP",
+     "text": "Japan"
+    },
+    {
+     "id": "KOR",
+     "text": "South korea"
+    },
+    {
+     "id": "IND",
+     "text": "India"
+    },
+    {
+     "id": "THA",
+     "text": "Thailand"
+    },
+    {
+     "id": "SØA",
+     "text": "Asia without China, Japan, South Korea, India and Thailand"
+    },
+    {
+     "id": "AUS",
+     "text": "Australia"
+    },
+    {
+     "id": "OCEX",
+     "text": "Oceania without Australia"
+    },
+    {
+     "id": "ANDRE",
+     "text": "Unknown country"
+    }
+   ]
+  },
+  {
+   "id": "PERIODE",
+   "text": "period",
+   "elimination": true,
+   "time": false,
+   "values": [
+    {
+     "id": "1",
+     "text": "Whole year"
+    },
+    {
+     "id": "2",
+     "text": "Year to date"
+    },
+    {
+     "id": "3",
+     "text": "The last twelve months"
+    },
+    {
+     "id": "01",
+     "text": "January"
+    },
+    {
+     "id": "02",
+     "text": "February"
+    },
+    {
+     "id": "03",
+     "text": "March"
+    },
+    {
+     "id": "04",
+     "text": "April"
+    },
+    {
+     "id": "05",
+     "text": "May"
+    },
+    {
+     "id": "06",
+     "text": "June"
+    },
+    {
+     "id": "07",
+     "text": "July"
+    },
+    {
+     "id": "08",
+     "text": "August"
+    },
+    {
+     "id": "09",
+     "text": "September"
+    },
+    {
+     "id": "10",
+     "text": "October"
+    },
+    {
+     "id": "11",
+     "text": "November"
+    },
+    {
+     "id": "12",
+     "text": "December"
+    }
+   ]
+  },
+  {
+   "id": "Tid",
+   "text": "time",
+   "elimination": false,
+   "time": true,
+   "values": [
+    {
+     "id": "1992",
+     "text": "1992"
+    },
+    {
+     "id": "1993",
+     "text": "1993"
+    },
+    {
+     "id": "1994",
+     "text": "1994"
+    },
+    {
+     "id": "1995",
+     "text": "1995"
+    },
+    {
+     "id": "1996",
+     "text": "1996"
+    },
+    {
+     "id": "1997",
+     "text": "1997"
+    },
+    {
+     "id": "1998",
+     "text": "1998"
+    },
+    {
+     "id": "1999",
+     "text": "1999"
+    },
+    {
+     "id": "2000",
+     "text": "2000"
+    },
+    {
+     "id": "2001",
+     "text": "2001"
+    },
+    {
+     "id": "2002",
+     "text": "2002"
+    },
+    {
+     "id": "2003",
+     "text": "2003"
+    },
+    {
+     "id": "2004",
+     "text": "2004"
+    },
+    {
+     "id": "2005",
+     "text": "2005"
+    },
+    {
+     "id": "2006",
+     "text": "2006"
+    },
+    {
+     "id": "2007",
+     "text": "2007"
+    },
+    {
+     "id": "2008",
+     "text": "2008"
+    },
+    {
+     "id": "2009",
+     "text": "2009"
+    },
+    {
+     "id": "2010",
+     "text": "2010"
+    },
+    {
+     "id": "2011",
+     "text": "2011"
+    },
+    {
+     "id": "2012",
+     "text": "2012"
+    },
+    {
+     "id": "2013",
+     "text": "2013"
+    },
+    {
+     "id": "2014",
+     "text": "2014"
+    },
+    {
+     "id": "2015",
+     "text": "2015"
+    },
+    {
+     "id": "2016",
+     "text": "2016"
+    },
+    {
+     "id": "2017",
+     "text": "2017"
+    },
+    {
+     "id": "2018",
+     "text": "2018"
+    },
+    {
+     "id": "2019",
+     "text": "2019"
+    },
+    {
+     "id": "2020",
+     "text": "2020"
+    },
+    {
+     "id": "2021",
+     "text": "2021"
+    },
+    {
+     "id": "2022",
+     "text": "2022"
+    },
+    {
+     "id": "2023",
+     "text": "2023"
+    },
+    {
+     "id": "2024",
+     "text": "2024"
+    },
+    {
+     "id": "2025",
+     "text": "2025"
+    },
+    {
+     "id": "2026",
+     "text": "2026"
+    }
+   ]
+  }
+ ]
+}

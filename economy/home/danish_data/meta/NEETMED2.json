@@ -1,0 +1,271 @@
+{
+ "id": "NEETMED2",
+ "text": "Purchase of prescription medicine in the population (16-29 years)",
+ "description": "Purchase of prescription medicine in the population (16-29 years) by NEET status, key figures, type of medicine, region, sex and time",
+ "unit": "-",
+ "suppressedDataValue": "0",
+ "updated": "2026-09-24T08:00:00",
+ "active": true,
+ "contacts": [
+  {
+   "name": "Jonas Kirchheiner-Rasmussen",
+   "phone": "+4561502380",
+   "mail": "ras@dst.dk"
+  }
+ ],
+ "documentation": {
+  "id": "ddede6e9-27fa-497b-9991-dad02060e272",
+  "url": "https://www.dst.dk/documentationofstatistics/ddede6e9-27fa-497b-9991-dad02060e272"
+ },
+ "footnote": {
+  "text": "Region of residence is determined the last weekday of November the relevant year.",
+  "mandatory": false
+ },
+ "variables": [
+  {
+   "id": "STATUSNEET",
+   "text": "NEET status",
+   "elimination": true,
+   "time": false,
+   "values": [
+    {
+     "id": "100010",
+     "text": "All, regardless of NEET-status"
+    },
+    {
+     "id": "100020",
+     "text": "Active"
+    },
+    {
+     "id": "100030",
+     "text": "Not active (NEET)"
+    },
+    {
+     "id": "100040",
+     "text": "Not active (NEET), excl. disability pension recipients"
+    },
+    {
+     "id": "100050",
+     "text": "Disability pension recipients"
+    }
+   ]
+  },
+  {
+   "id": "BNØGLE",
+   "text": "key figures",
+   "elimination": false,
+   "time": false,
+   "values": [
+    {
+     "id": "1050",
+     "text": "Redeemed prescriptions (number per person)"
+    },
+    {
+     "id": "1055",
+     "text": "Persons with redeemed prescriptions (number)"
+    },
+    {
+     "id": "1060",
+     "text": "Persons with redeemed prescriptions (pct.)"
+    }
+   ]
+  },
+  {
+   "id": "MEDICINTYPE",
+   "text": "type of medicine",
+   "elimination": true,
+   "time": false,
+   "values": [
+    {
+     "id": "TOTAL2",
+     "text": "Type of medicine, total"
+    },
+    {
+     "id": "A",
+     "text": "A Alimentary tract and metabolism"
+    },
+    {
+     "id": "B",
+     "text": "B Blood and blood forming organs"
+    },
+    {
+     "id": "C",
+     "text": "C Cardiovascular system"
+    },
+    {
+     "id": "D",
+     "text": "D Dermatologicals"
+    },
+    {
+     "id": "G",
+     "text": "G Genito urinary system and sex hormones"
+    },
+    {
+     "id": "H",
+     "text": "H Systemic hormonal preparations"
+    },
+    {
+     "id": "J",
+     "text": "J Antiinfectives for systemic use"
+    },
+    {
+     "id": "L",
+     "text": "L Antineoplastic and immunomodulating agents"
+    },
+    {
+     "id": "M",
+     "text": "M Musculo-skeletal system"
+    },
+    {
+     "id": "N",
+     "text": "N Nervous system"
+    },
+    {
+     "id": "P",
+     "text": "P Antiparasitic products, insecticides and repellents"
+    },
+    {
+     "id": "R",
+     "text": "R Respiratory system"
+    },
+    {
+     "id": "S",
+     "text": "S Sensory organs"
+    },
+    {
+     "id": "V",
+     "text": "V Various"
+    }
+   ]
+  },
+  {
+   "id": "BOP",
+   "text": "region",
+   "elimination": true,
+   "time": false,
+   "map": "Denmark_rural_07",
+   "values": [
+    {
+     "id": "000",
+     "text": "All Denmark"
+    },
+    {
+     "id": "084",
+     "text": "Region Hovedstaden"
+    },
+    {
+     "id": "01",
+     "text": "Province Byen København"
+    },
+    {
+     "id": "02",
+     "text": "Province Københavns omegn"
+    },
+    {
+     "id": "03",
+     "text": "Province Nordsjælland"
+    },
+    {
+     "id": "04",
+     "text": "Province Bornholm"
+    },
+    {
+     "id": "085",
+     "text": "Region Sjælland"
+    },
+    {
+     "id": "05",
+     "text": "Province Østsjælland"
+    },
+    {
+     "id": "06",
+     "text": "Province Vest- og Sydsjælland"
+    },
+    {
+     "id": "083",
+     "text": "Region Syddanmark"
+    },
+    {
+     "id": "07",
+     "text": "Province Fyn"
+    },
+    {
+     "id": "08",
+     "text": "Province Sydjylland"
+    },
+    {
+     "id": "082",
+     "text": "Region Midtjylland"
+    },
+    {
+     "id": "09",
+     "text": "Province Østjylland"
+    },
+    {
+     "id": "10",
+     "text": "Province Vestjylland"
+    },
+    {
+     "id": "081",
+     "text": "Region Nordjylland"
+    },
+    {
+     "id": "11",
+     "text": "Province Nordjylland"
+    }
+   ]
+  },
+  {
+   "id": "KØN",
+   "text": "sex",
+   "elimination": true,
+   "time": false,
+   "values": [
+    {
+     "id": "00",
+     "text": "Sex, total"
+    },
+    {
+     "id": "M",
+     "text": "Men"
+    },
+    {
+     "id": "K",
+     "text": "Women"
+    }
+   ]
+  },
+  {
+   "id": "Tid",
+   "text": "time",
+   "elimination": false,
+   "time": true,
+   "values": [
+    {
+     "id": "2019",
+     "text": "2019"
+    },
+    {
+     "id": "2020",
+     "text": "2020"
+    },
+    {
+     "id": "2021",
+     "text": "2021"
+    },
+    {
+     "id": "2022",
+     "text": "2022"
+    },
+    {
+     "id": "2023",
+     "text": "2023"
+    },
+    {
+     "id": "2024",
+     "text": "2024"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,843 @@
+{
+ "id": "MEDI1",
+ "text": "Purchases of prescription medicine",
+ "description": "Purchases of prescription medicine by municipality, key figures, type of medicine, age and time",
+ "unit": "Number",
+ "suppressedDataValue": "0",
+ "updated": "2026-09-03T08:00:00",
+ "active": true,
+ "contacts": [
+  {
+   "name": "Jonas Kirchheiner-Rasmussen",
+   "phone": "+4561502380",
+   "mail": "ras@dst.dk"
+  }
+ ],
+ "documentation": {
+  "id": "80136286-1944-47d7-932b-33ebd5721fe6",
+  "url": "https://www.dst.dk/documentationofstatistics/80136286-1944-47d7-932b-33ebd5721fe6"
+ },
+ "footnote": {
+  "text": "The statistics include all individuals with a CPR number who redeemed prescriptions during the year in question. Municipality of residence is derived from the population register as of 1 January of the relevant year. If a person does not have a registered place of residence as of 1 January, the municipality is recorded as ¿Unknown region¿.\n\nWhen calculating the indicator &quot;Prescriptions per 100 inhabitants&quot; the population register as of 1 January is used to determine the number of inhabitants. In the population register, the place of residence is known for all individuals; therefore, no value for &quot;Unknown region&quot; exists for this indicator.  \n\nAge is calculated as of 31 December of the relevant year.",
+  "mandatory": false
+ },
+ "variables": [
+  {
+   "id": "KOMMUNEDK",
+   "text": "municipality",
+   "elimination": true,
+   "time": false,
+   "map": "denmark_municipality_07",
+   "values": [
+    {
+     "id": "000",
+     "text": "All Denmark"
+    },
+    {
+     "id": "084",
+     "text": "Region Hovedstaden"
+    },
+    {
+     "id": "101",
+     "text": "Copenhagen"
+    },
+    {
+     "id": "147",
+     "text": "Frederiksberg"
+    },
+    {
+     "id": "155",
+     "text": "Dragør"
+    },
+    {
+     "id": "185",
+     "text": "Tårnby"
+    },
+    {
+     "id": "165",
+     "text": "Albertslund"
+    },
+    {
+     "id": "151",
+     "text": "Ballerup"
+    },
+    {
+     "id": "153",
+     "text": "Brøndby"
+    },
+    {
+     "id": "157",
+     "text": "Gentofte"
+    },
+    {
+     "id": "159",
+     "text": "Gladsaxe"
+    },
+    {
+     "id": "161",
+     "text": "Glostrup"
+    },
+    {
+     "id": "163",
+     "text": "Herlev"
+    },
+    {
+     "id": "167",
+     "text": "Hvidovre"
+    },
+    {
+     "id": "169",
+     "text": "Høje-Taastrup"
+    },
+    {
+     "id": "183",
+     "text": "Ishøj"
+    },
+    {
+     "id": "173",
+     "text": "Lyngby-Taarbæk"
+    },
+    {
+     "id": "175",
+     "text": "Rødovre"
+    },
+    {
+     "id": "187",
+     "text": "Vallensbæk"
+    },
+    {
+     "id": "201",
+     "text": "Allerød"
+    },
+    {
+     "id": "240",
+     "text": "Egedal"
+    },
+    {
+     "id": "210",
+     "text": "Fredensborg"
+    },
+    {
+     "id": "250",
+     "text": "Frederikssund"
+    },
+    {
+     "id": "190",
+     "text": "Furesø"
+    },
+    {
+     "id": "270",
+     "text": "Gribskov"
+    },
+    {
+     "id": "260",
+     "text": "Halsnæs"
+    },
+    {
+     "id": "217",
+     "text": "Helsingør"
+    },
+    {
+     "id": "219",
+     "text": "Hillerød"
+    },
+    {
+     "id": "223",
+     "text": "Hørsholm"
+    },
+    {
+     "id": "230",
+     "text": "Rudersdal"
+    },
+    {
+     "id": "400",
+     "text": "Bornholm"
+    },
+    {
+     "id": "411",
+     "text": "Christiansø"
+    },
+    {
+     "id": "085",
+     "text": "Region Sjælland"
+    },
+    {
+     "id": "253",
+     "text": "Greve"
+    },
+    {
+     "id": "259",
+     "text": "Køge"
+    },
+    {
+     "id": "350",
+     "text": "Lejre"
+    },
+    {
+     "id": "265",
+     "text": "Roskilde"
+    },
+    {
+     "id": "269",
+     "text": "Solrød"
+    },
+    {
+     "id": "320",
+     "text": "Faxe"
+    },
+    {
+     "id": "376",
+     "text": "Guldborgsund"
+    },
+    {
+     "id": "316",
+     "text": "Holbæk"
+    },
+    {
+     "id": "326",
+     "text": "Kalundborg"
+    },
+    {
+     "id": "360",
+     "text": "Lolland"
+    },
+    {
+     "id": "370",
+     "text": "Næstved"
+    },
+    {
+     "id": "306",
+     "text": "Odsherred"
+    },
+    {
+     "id": "329",
+     "text": "Ringsted"
+    },
+    {
+     "id": "330",
+     "text": "Slagelse"
+    },
+    {
+     "id": "340",
+     "text": "Sorø"
+    },
+    {
+     "id": "336",
+     "text": "Stevns"
+    },
+    {
+     "id": "390",
+     "text": "Vordingborg"
+    },
+    {
+     "id": "083",
+     "text": "Region Syddanmark"
+    },
+    {
+     "id": "420",
+     "text": "Assens"
+    },
+    {
+     "id": "430",
+     "text": "Faaborg-Midtfyn"
+    },
+    {
+     "id": "440",
+     "text": "Kerteminde"
+    },
+    {
+     "id": "482",
+     "text": "Langeland"
+    },
+    {
+     "id": "410",
+     "text": "Middelfart"
+    },
+    {
+     "id": "480",
+     "text": "Nordfyns"
+    },
+    {
+     "id": "450",
+     "text": "Nyborg"
+    },
+    {
+     "id": "461",
+     "text": "Odense"
+    },
+    {
+     "id": "479",
+     "text": "Svendborg"
+    },
+    {
+     "id": "492",
+     "text": "Ærø"
+    },
+    {
+     "id": "530",
+     "text": "Billund"
+    },
+    {
+     "id": "561",
+     "text": "Esbjerg"
+    },
+    {
+     "id": "563",
+     "text": "Fanø"
+    },
+    {
+     "id": "607",
+     "text": "Fredericia"
+    },
+    {
+     "id": "510",
+     "text": "Haderslev"
+    },
+    {
+     "id": "621",
+     "text": "Kolding"
+    },
+    {
+     "id": "540",
+     "text": "Sønderborg"
+    },
+    {
+     "id": "550",
+     "text": "Tønder"
+    },
+    {
+     "id": "573",
+     "text": "Varde"
+    },
+    {
+     "id": "575",
+     "text": "Vejen"
+    },
+    {
+     "id": "630",
+     "text": "Vejle"
+    },
+    {
+     "id": "580",
+     "text": "Aabenraa"
+    },
+    {
+     "id": "082",
+     "text": "Region Midtjylland"
+    },
+    {
+     "id": "710",
+     "text": "Favrskov"
+    },
+    {
+     "id": "766",
+     "text": "Hedensted"
+    },
+    {
+     "id": "615",
+     "text": "Horsens"
+    },
+    {
+     "id": "707",
+     "text": "Norddjurs"
+    },
+    {
+     "id": "727",
+     "text": "Odder"
+    },
+    {
+     "id": "730",
+     "text": "Randers"
+    },
+    {
+     "id": "741",
+     "text": "Samsø"
+    },
+    {
+     "id": "740",
+     "text": "Silkeborg"
+    },
+    {
+     "id": "746",
+     "text": "Skanderborg"
+    },
+    {
+     "id": "706",
+     "text": "Syddjurs"
+    },
+    {
+     "id": "751",
+     "text": "Aarhus"
+    },
+    {
+     "id": "657",
+     "text": "Herning"
+    },
+    {
+     "id": "661",
+     "text": "Holstebro"
+    },
+    {
+     "id": "756",
+     "text": "Ikast-Brande"
+    },
+    {
+     "id": "665",
+     "text": "Lemvig"
+    },
+    {
+     "id": "760",
+     "text": "Ringkøbing-Skjern"
+    },
+    {
+     "id": "779",
+     "text": "Skive"
+    },
+    {
+     "id": "671",
+     "text": "Struer"
+    },
+    {
+     "id": "791",
+     "text": "Viborg"
+    },
+    {
+     "id": "081",
+     "text": "Region Nordjylland"
+    },
+    {
+     "id": "810",
+     "text": "Brønderslev"
+    },
+    {
+     "id": "813",
+     "text": "Frederikshavn"
+    },
+    {
+     "id": "860",
+     "text": "Hjørring"
+    },
+    {
+     "id": "849",
+     "text": "Jammerbugt"
+    },
+    {
+     "id": "825",
+     "text": "Læsø"
+    },
+    {
+     "id": "846",
+     "text": "Mariagerfjord"
+    },
+    {
+     "id": "773",
+     "text": "Morsø"
+    },
+    {
+     "id": "840",
+     "text": "Rebild"
+    },
+    {
+     "id": "787",
+     "text": "Thisted"
+    },
+    {
+     "id": "820",
+     "text": "Vesthimmerlands"
+    },
+    {
+     "id": "851",
+     "text": "Aalborg"
+    },
+    {
+     "id": "099",
+     "text": "Region unknown"
+    }
+   ]
+  },
+  {
+   "id": "BNØGLE",
+   "text": "key figures",
+   "elimination": false,
+   "time": false,
+   "values": [
+    {
+     "id": "1000",
+     "text": "Persons, who redeemed a prescription"
+    },
+    {
+     "id": "1050",
+     "text": "Prescriptions"
+    },
+    {
+     "id": "1100",
+     "text": "Prescriptions per 100 citizens"
+    }
+   ]
+  },
+  {
+   "id": "MEDICINTYPE",
+   "text": "type of medicine",
+   "elimination": true,
+   "time": false,
+   "values": [
+    {
+     "id": "TOT",
+     "text": "Type of medicine, total"
+    },
+    {
+     "id": "A00",
+     "text": "A: Alimentary tract and metabolism"
+    },
+    {
+     "id": "A01",
+     "text": "A01: Stomatological preparations (medicines for infections and irritation in the mouth and gums)"
+    },
+    {
+     "id": "A02",
+     "text": "A02: Drugs for acid related disorders (medicines for treatment of gastric acid problems, e.g., heartburn, reflux and peptic ulcer)"
+    },
+    {
+     "id": "A03",
+     "text": "A03: Drugs for functional gastrointestinal disorders (medicines for digestive discomfort, e.g., cramps, bloating and irritable bowel)"
+    },
+    {
+     "id": "A04",
+     "text": "A04: Antiemetics and antinauseants (medicines against nausea and vomiting)"
+    },
+    {
+     "id": "A06",
+     "text": "A06: Drugs for constipation (medicines for constipation)"
+    },
+    {
+     "id": "A07",
+     "text": "A07: Antidiarrheals, intestinal anti-inflammatory/antiinfective agents (medicines against diarrhoea and intestinal inflammation/infection)"
+    },
+    {
+     "id": "A10",
+     "text": "A10: Drugs used in diabetes (medicines for treatment of diabetes)"
+    },
+    {
+     "id": "A12",
+     "text": "A12: Mineral supplements (supplements such as calcium, magnesium and iron)"
+    },
+    {
+     "id": "A20",
+     "text": "A05, A08, A09, A11, A13, A14, A15 and A16: Other alimentary tract and metabolism products"
+    },
+    {
+     "id": "B00",
+     "text": "B: Blood and blood forming organs"
+    },
+    {
+     "id": "B01",
+     "text": "B01: Antithrombotic agents (medicines that prevent blood clots)"
+    },
+    {
+     "id": "B03",
+     "text": "B03: Antianemic preparations (medicines for anaemia, e.g., iron and B12)"
+    },
+    {
+     "id": "B20",
+     "text": "B02, B05 and B06: Other blood and fluid-balance drugs"
+    },
+    {
+     "id": "C00",
+     "text": "C: Cardiovascular system"
+    },
+    {
+     "id": "C01",
+     "text": "C01: Cardiac therapy (medicines for treatment of heart diseases)"
+    },
+    {
+     "id": "C03",
+     "text": "C03: Diuretics (diuretic medicines)"
+    },
+    {
+     "id": "C05",
+     "text": "C05: Vasoprotectives (medicines that protect blood vessels)"
+    },
+    {
+     "id": "C07",
+     "text": "C07: Beta blocking agents (medicines that lower heart rate and blood pressure)"
+    },
+    {
+     "id": "C08",
+     "text": "C08: Calcium channel blockers (blood pressure-lowering medicines)"
+    },
+    {
+     "id": "C09",
+     "text": "C09: Agents acting on the renin-angiotensin system (blood pressure-lowering medicines, e.g., ACE inhibitors and ARBs)"
+    },
+    {
+     "id": "C10",
+     "text": "C10: Lipid modifying agents (cholesterol&#8209;lowering medicines)"
+    },
+    {
+     "id": "C20",
+     "text": "C02 and C04: Other cardiovascular drugs (blood pressure/circulation)"
+    },
+    {
+     "id": "D00",
+     "text": "D: Dermatologicals"
+    },
+    {
+     "id": "D01",
+     "text": "D01: Antifungals for dermatological use (antifungal medicines for the skin)"
+    },
+    {
+     "id": "D05",
+     "text": "D05: Antipsoriatics (medicines for psoriasis)"
+    },
+    {
+     "id": "D06",
+     "text": "D06: Antibiotics and chemotherapeutics for dermatological use (agents for bacterial skin infections and skin cancer)"
+    },
+    {
+     "id": "D07",
+     "text": "D07: Corticosteroids for dermatological use (corticosteroid&#8209;based agents for treating skin inflammation and eczema)"
+    },
+    {
+     "id": "D10",
+     "text": "D10: Anti-acne preparations (medicines for pimples and acne)"
+    },
+    {
+     "id": "D11",
+     "text": "D11: Other dermatological preparations (other skin medicines that do not fit in the other groups)"
+    },
+    {
+     "id": "D20",
+     "text": "D02, D03, D04, D08 og D09: Miscellaneous skin preparations/remedies"
+    },
+    {
+     "id": "G00",
+     "text": "G: Genito urinary system and sex hormones"
+    },
+    {
+     "id": "G01",
+     "text": "G01: Gynecological antiinfectives and antiseptics (medicines for infections in the female genital tract)"
+    },
+    {
+     "id": "G02",
+     "text": "G02: Other gynecologicals (medicines for various female genital tract conditions, e.g., menstrual pain or uterine contractions)"
+    },
+    {
+     "id": "G03",
+     "text": "G03: Sex hormones and modulators of the genital system (hormonal medicines that affect sex hormones)"
+    },
+    {
+     "id": "G04",
+     "text": "G04: Urologicals (medicines for diseases of the urinary tract and prostate)"
+    },
+    {
+     "id": "H00",
+     "text": "H: Systemic hormonal preparations, excl. sex hormones"
+    },
+    {
+     "id": "H02",
+     "text": "H02: Corticosteroids for systemic use (corticosteroids as tablets or injections to reduce inflammation)"
+    },
+    {
+     "id": "H03",
+     "text": "H03: Thyroid therapy (Medicines for low or high thyroid function)"
+    },
+    {
+     "id": "H20",
+     "text": "H01, H04 and H05: Other systemic hormonal preparations (excl. sex hormones)"
+    },
+    {
+     "id": "J00",
+     "text": "J: Antiinfectives for systemic use"
+    },
+    {
+     "id": "J01",
+     "text": "J01: Antibacterials for systemic use (antibiotics that act throughout the body)"
+    },
+    {
+     "id": "J05",
+     "text": "J05: Antivirals for systemic use (medicines for viral infections)"
+    },
+    {
+     "id": "J07",
+     "text": "J07: Vaccines (vaccinations against infectious diseases)"
+    },
+    {
+     "id": "J20",
+     "text": "J02, J04 and J06: Other antiinfectives"
+    },
+    {
+     "id": "L00",
+     "text": "L: Antineoplastic and immunomodulating agents (cancer medicines and medicines that affect the immune system)"
+    },
+    {
+     "id": "M00",
+     "text": "M: Musculo-skeletal system"
+    },
+    {
+     "id": "M01",
+     "text": "M01: Anti-inflammatory and antirheumatic products (arthritis medicines and medicines for pain/inflammation in the musculoskeletal system)"
+    },
+    {
+     "id": "M03",
+     "text": "M03: Muscle relaxants (muscle&#8209;relaxing medicines)"
+    },
+    {
+     "id": "M04",
+     "text": "M04: Antigout preparations (medicines for gout (podagra))"
+    },
+    {
+     "id": "M05",
+     "text": "M05: Drugs for treatment of bone diseases (medicines for osteoporosis and other bone diseases)"
+    },
+    {
+     "id": "M20",
+     "text": "M02, M06, M07, M08 and M09: Other musculo-skeletal system drugs"
+    },
+    {
+     "id": "N00",
+     "text": "N: Nervous system"
+    },
+    {
+     "id": "N02",
+     "text": "N02: Analgesics (pain&#8209;relieving medicines)"
+    },
+    {
+     "id": "N03",
+     "text": "N03: Antiepileptics (medicines for epilepsy)"
+    },
+    {
+     "id": "N04",
+     "text": "N04: Antiparkinson drugs (medicines for Parkinson's disease)"
+    },
+    {
+     "id": "N05",
+     "text": "N05: Psycholeptics (sedatives, sleeping medicines and antipsychotics)"
+    },
+    {
+     "id": "N06",
+     "text": "N06: Psychoanaleptics (antidepressants and medicines for ADHD/dementia)"
+    },
+    {
+     "id": "N20",
+     "text": "N01 and N07: Other nervous system drugs"
+    },
+    {
+     "id": "P00",
+     "text": "P: Antiparasitic products, insecticides and repellents"
+    },
+    {
+     "id": "P01",
+     "text": "P01: Antiprotozoals (medicines for parasitic infections such as malaria)"
+    },
+    {
+     "id": "P02",
+     "text": "P02: Anthelmintics (medicines for worms)"
+    },
+    {
+     "id": "P03",
+     "text": "P03: Ectoparasiticides, incl. scabicides, insecticides and repellents (agents for lice, scabies and other skin parasites)"
+    },
+    {
+     "id": "R00",
+     "text": "R: Respiratory system"
+    },
+    {
+     "id": "R01",
+     "text": "R01: Nasal preparations (agents for a blocked, irritated nose or nasal allergies)"
+    },
+    {
+     "id": "R03",
+     "text": "R03: Drugs for obstructive airway diseases (medicines for asthma and COPD)"
+    },
+    {
+     "id": "R06",
+     "text": "R06: Antihistamines for systemic use (allergy medicines)"
+    },
+    {
+     "id": "R20",
+     "text": "R02, R04, R05: Other airway and cough preparations"
+    },
+    {
+     "id": "S00",
+     "text": "S: Sensory organs"
+    },
+    {
+     "id": "S01",
+     "text": "S01: Ophthalmologicals (medicines for the eye)"
+    },
+    {
+     "id": "S02",
+     "text": "S02: Otologicals (medicines for the ear)"
+    },
+    {
+     "id": "S03",
+     "text": "S03: Ophthalmologicals and otologicals (agents that can be used for both eyes and ears)"
+    },
+    {
+     "id": "V00",
+     "text": "V: Various (medicines that do not fit in other groups, e.g., diagnostic agents and antidotes)"
+    }
+   ]
+  },
+  {
+   "id": "ALERAMS",
+   "text": "age",
+   "elimination": true,
+   "time": false,
+   "values": [
+    {
+     "id": "0000",
+     "text": "Age total"
+    },
+    {
+     "id": "0117",
+     "text": "0-17 years"
+    },
+    {
+     "id": "18-29",
+     "text": "18-29 years"
+    },
+    {
+     "id": "30-59",
+     "text": "30-59 years"
+    },
+    {
+     "id": "60-",
+     "text": "60 years and over"
+    }
+   ]
+  },
+  {
+   "id": "Tid",
+   "text": "time",
+   "elimination": false,
+   "time": true,
+   "values": [
+    {
+     "id": "2020",
+     "text": "2020"
+    },
+    {
+     "id": "2021",
+     "text": "2021"
+    },
+    {
+     "id": "2022",
+     "text": "2022"
+    },
+    {
+     "id": "2023",
+     "text": "2023"
+    },
+    {
+     "id": "2024",
+     "text": "2024"
+    },
+    {
+     "id": "2025",
+     "text": "2025"
+    }
+   ]
+  }
+ ]
+}
