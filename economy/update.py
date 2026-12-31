@@ -95,8 +95,8 @@ def fetch(dataset, filters, since):
     with urllib.request.urlopen(f"{API}{dataset}?{q}", timeout=60) as r:
         return parse(json.load(r), dataset)
 
-def get(url):
-    with urllib.request.urlopen(url, timeout=60) as r:
+def get(url, wait=60):
+    with urllib.request.urlopen(url, timeout=wait) as r:
         return r.read().decode("utf-8-sig")
 
 def choose(variables, patterns):
@@ -120,9 +120,9 @@ def choose(variables, patterns):
     return out
 
 def statbank(table, patterns, since):
-    info = json.loads(get(f"{SB}tableinfo/{table}?lang=en"))
+    info = json.loads(get(f"{SB}tableinfo/{table}?lang=en", 20))
     query = urllib.parse.urlencode({"lang": "en", "valuePresentation": "Code", **choose(info["variables"], patterns)}, safe="*")
-    rows = list(csv.DictReader(io.StringIO(get(f"{SB}data/{table}/CSV?{query}")), delimiter=";"))
+    rows = list(csv.DictReader(io.StringIO(get(f"{SB}data/{table}/CSV?{query}", 20)), delimiter=";"))
     return sb_record(table, rows, since, info["updated"])
 
 def agree(new, old, tol=None):
@@ -177,12 +177,15 @@ def main():
     old, fx = before["series"], before["fx"]
     new, failed = {}, []
     jobs = {**{k: (fetch, s) for k, s in SERIES.items()}, **{k: (statbank, s) for k, s in STATBANK.items()}, "slope_dk": (slope, ())}
+    dead = 0                                    # StatBank connections that never opened
     for key, (how, spec) in jobs.items():
         try:
+            if how is not fetch and dead >= 2: raise ConnectionError("skipped, StatBank does not answer")
             new[key] = how(*spec)
             agree(new[key], old.get(key), None if how is fetch else 0.3 if key == "slope_dk" else 0.15)
         except Exception as e:
             failed.append(key); soft = how is not fetch
+            if soft and isinstance(e, OSError) and not hasattr(e, "code"): dead += 1
             print(f"{'::warning::' if soft and os.environ.get('GITHUB_ACTIONS') else 'FAILED '}{key}: {type(e).__name__}: {e}", flush=True)
             if key in old: new[key] = old[key]
     try: fx = latest_fx()

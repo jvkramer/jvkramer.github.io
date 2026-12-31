@@ -9,10 +9,13 @@ on:
 permissions:
   contents: write
   pages: write
-concurrency: economy-data
+concurrency:
+  group: economy-data
+  cancel-in-progress: true
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - id: refresh
