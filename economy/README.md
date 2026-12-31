@@ -57,7 +57,7 @@ numbers do that.
 ## StatBank
 
 StatBank Denmark does not answer GitHub's servers, so the workflow does not ask it. Run
-`home/fetch_danish_data.py` in Denmark or on a Danish VPN about once a month and commit
+`home/fetch_danish_data.py` in Denmark or on a Danish VPN when new figures come out and commit
 `statbank.json`; `home/README.md` has the steps. It downloads only what the page uses.
 
 Where both files hold a series, the page shows StatBank's, unless Eurostat already has a
@@ -66,6 +66,18 @@ missed home run never holds the page back.
 
 If StatBank numbers are late, keep the last ones with their date. Do not fall back to
 Eurostat where the definition differs, because it would change unnoticed.
+
+## Release days
+
+Statistics Denmark publishes at 08:00, Eurostat often days earlier or later. So Denmark and the euro
+area can have different latest periods. Never set the last numbers side by side without checking:
+`same(a,b)` in the page finds the euro area's number for Denmark's latest period, and `when(a,b)` prints
+both periods if they differ. A chart may run a month longer for one of them.
+
+Inflation is shown both ways in the key figures: Denmark's own index (`cpi_dk`), which the Danish news
+quotes, and the EU-harmonised one (`hicp`), the only one to set beside the euro area or the 2% target.
+Never compare the Danish index with the euro area. Consumer confidence is Statistics Denmark's own
+(`confidence_dst`), which is several points lower than the EU's version, so do not mix the two.
 
 ## Dropping or adding a series
 
@@ -122,7 +134,7 @@ disagree at first glance. Keep it that way when adding charts:
 
 - Growth: GDP, never value added. Growth without pharma is GDP minus pharma's value added.
 - Other measures of growth: GDP comes first and is the same number as everywhere else. The GDP price index is left out on purpose: in Denmark it mostly follows export prices and would disagree with inflation.
-- Prices: the EU-harmonised index, not the national one.
+- Prices: the EU-harmonised index for every comparison. The national one is shown only as a Danish figure of its own (see Release days).
 - Unemployment: the Danish registered rate (AUS07). The EU survey rate appears only under Sources and method.
 - Vacancies: the private sector only, because public workplaces joined the total in 2026.
 - Investment by type: percent of GDP over four quarters, because single patent purchases swing a quarter.

@@ -14,16 +14,22 @@ is not the cause. Statistics Denmark has not confirmed the limit.
     git commit -m "Economy: refresh StatBank data"
     git push
 
-Add `--all` to fetch every table on the list again. Once a month is enough.
+Add `--all` to fetch every table on the list again. Run it on the morning new figures come out (08:00
+Danish time) if the page should be current the same day: unemployment, inflation and GDP matter most.
 
-**It downloads only what the page uses**: 11 tables, about 2,000 numbers, 22 small
-requests a second apart. When nothing changed it asks 11 short questions and stops.
+**It downloads only what the page uses**: 16 tables, about 2,300 numbers, 32 small
+requests a second apart. When nothing changed it asks 16 short questions and stops.
 Please keep it that way. Other useful tables are described in `TABLES.md`; add one to
 the script only when the page needs it.
 
 | Table | Used for |
 |---|---|
 | `NKN1` | GDP, spending, trade, and investment by type |
+| `NKN3` | Households' disposable income per person, after inflation |
+| `PRIS01` | Inflation, Denmark's own consumer price index |
+| `FORV1` | Consumer confidence, Statistics Denmark's own index |
+| `EDP6` | Gross public debt |
+| `OFF22` | What the public sector owns and owes: net debt |
 | `LSK14`, `LSK12` | Vacancies, private sector (see below) |
 | `AUS07` | Registered unemployment |
 | `LBESK104` | Employees |
@@ -36,6 +42,9 @@ the script only when the page needs it.
 
 The result is `../statbank.json`. If a table fails or its numbers clash with the stored
 ones, the old numbers stay and the reason is printed.
+
+**Public debt.** StatBank gives kroner. The script divides by GDP over four quarters from `NKN1`, as
+Eurostat does. The first time a series replaces Eurostat's copy it has to match it.
 
 **Vacancies.** From 2026 the total in `LSK14` also counts public workplaces, which lifts
 the number of vacancies by half without any change in the economy. The script uses

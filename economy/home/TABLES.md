@@ -7,7 +7,6 @@ these until the page uses them. Look a table up at `https://www.statbank.dk/<tab
 
 | Table | What | Period |
 |---|---|---|
-| `NKN3` | Households' income, spending and saving, quarterly | 1999Q1 to 2026Q3 |
 | `NKSO2` | Saving and net lending of households, firms and the public sector, quarterly | 1999Q1 to 2026Q3 |
 | `NKHI` | Investment by finer type, such as software and transport equipment | 1990Q1 to 2026Q3 |
 | `NRBI10` | Investment by industry | 2000 to 2024 |
@@ -22,7 +21,6 @@ these until the page uses them. Look a table up at `https://www.statbank.dk/<tab
 | `IPOO21` | Industrial turnover at home and abroad | 2021-01 to 2026-10 |
 | `DETA212A` | Shop sales | 2015-01 to 2026-11 |
 | `DNBSK1` | Card payments, daily | 2019-01 to 2026-12 |
-| `FORV1` | Consumer confidence, Danish version | 1974-10 to 2026-12 |
 | `ETILLID` | Business confidence by sector | 1998-01 to 2026-12 |
 | `KBI04` | Capacity use in industry | 2015Q1 to 2026Q4 |
 | `BIL5` | New cars | 1992-01 to 2026-11 |
@@ -42,7 +40,6 @@ these until the page uses them. Look a table up at `https://www.statbank.dk/<tab
 
 | Table | What | Period |
 |---|---|---|
-| `PRIS01` | Consumer prices | 2000-12 to 2026-11 |
 | `PRIS4321` | Producer and import prices | 2005-01 to 2026-11 |
 | `EJ56` | House prices | 1992Q1 to 2026Q2 |
 | `TVANG1` | Forced sales | 1993-01 to 2026-11 |
@@ -52,8 +49,6 @@ these until the page uses them. Look a table up at `https://www.statbank.dk/<tab
 
 | Table | What | Period |
 |---|---|---|
-| `EDP6` | Gross public debt, quarterly | 2000Q1 to 2026Q3 |
-| `OFF22` | Public financial assets and debt, quarterly: net debt | 1995Q1 to 2026Q3 |
 | `OFF14` | Public finances by sector | 1993 to 2025 |
 
 ## Danmarks Nationalbank

@@ -7,7 +7,7 @@
 Run it from the repository, on a connection in Denmark or a Danish VPN: StatBank does
 not answer GitHub's servers, nor a connection in Portugal. Needs Python 3.8+ and nothing else. No login or key.
 Per table it asks once for the description (small) and, if the table changed, once for
-exactly the values listed below: about 22 small requests in all, a second apart.
+exactly the values listed below: about 32 small requests in all, a second apart.
 Other tables that could be useful are listed in TABLES.md. Do not add one here before
 the page uses it.
 """
@@ -33,6 +33,12 @@ TABLES = {
     "LSK12": ("2026K1", {"REGION": ["001"], "ENHED": ["ALS"], "SEKTOR": ["1040"]}),
     "AUS07": ("2010M01", {"YD": ["TOT"], "SAESONFAK": ["9"]}),
     "LBESK104": ("2018M01", {"SEKTOR": ["1000"]}),
+    "NKN3": ("2025K1", {"TRANSAKT": ["B6G"], "PRISENHED": ["RKV_C"]}),      # disposable income per person, after inflation
+    "FORV1": ("2022M01", {"INDIKATOR": ["F1"]}),
+    "EDP6": ("2019K4", {"SEKTOR": ["S.13"], "FININS": ["GD"]}),
+    # Everything the public sector owns (AS) and owes (LI) at the end of the quarter
+    "OFF22": ("2019K4", {"KONTO": ["U"], "FININS": ["F"], "AKTPAS": ["AS", "LI"], "KONSOL": ["CO"], "MODSEKNAT": ["MO"]}),
+    "PRIS01": ("2022M01", {"VAREGR": ["000000"], "ENHED": ["300"]}),         # Denmark's own index, on the year
     "DNRENTD": (f"{dt.date.today() - dt.timedelta(days=400):%YM%mD%d}", {"INSTRUMENT": ["OFONAA"], "LAND": ["DK"], "OPGOER": ["E"]}),
     "DNRNURI": ("2022M04", {"DATA": ["AL51EFFR"], "INDSEK": ["1400"], "VALUTA": ["DKK"], "LØBETID1": ["ALLE"],
                             "RENTFIX": ["S10A", "5A", "M1A"], "LAANSTR": ["ALLE"]}),
@@ -87,7 +93,7 @@ def line(table, d, since, updated, digits=None):
     return record(table, p[0], [d[x] if digits is None or d[x] is None else round(d[x], digits) for x in p], updated)
 
 # Each builder turns the rows of its tables into the series the page reads
-def accounts(R, upd):
+def accounts(R, upd, series):
     d, u, out = R["NKN1"], upd["NKN1"], {}
     real = lambda c: d[(c, "LKV_M", "Y")]
     cash = lambda c: d[(c, "V_M", "Y")]
@@ -101,37 +107,63 @@ def accounts(R, upd):
         base = sum(real(NA[k])[f"2019-Q{i}"] for i in (1, 2, 3, 4)) / 4
         out[f"{k}_2019"] = line("NKN1", {p: (v / base - 1) * 100 for p, v in real(NA[k]).items()}, "2019-Q1", u, 1)
     year = lambda s, i: sum(s[p] for p in q[i - 3:i + 1])
+    out["gdp_year"] = line("NKN1", {p: year(cash("B1GQK"), i) for i, p in enumerate(q) if i >= 3}, "2019-Q4", u, 1)   # for the debt ratios
     for k, c in KIND.items():                             # percent of GDP over four quarters
         out[f"inv_{k}"] = line("NKN1", {p: year(cash(c), i) / year(cash("B1GQK"), i) * 100 for i, p in enumerate(q) if i >= 3}, "2015-Q1", u, 2)
         out[f"inv_{k}_yoy"] = line("NKN1", growth(c, 4), "2022-Q1", u, 1)
     return out
 
-def vacancies(R, upd):
+def of_gdp(million, series):
+    """Percent of GDP over the past four quarters, as Eurostat does it. A quarter without GDP is left out."""
+    g = series["gdp_year"]; y, n = int(g["start"][:4]), int(g["start"][-1]) - 1
+    gdp = {f"{y + (n + i) // 4}-Q{(n + i) % 4 + 1}": v for i, v in enumerate(g["values"])}
+    return {p: v / gdp[p] / 10 for p, v in million.items() if v is not None and p in gdp}
+
+def debt(R, upd, series):
+    return {"debt_dk": line("EDP6", of_gdp(R["EDP6"][("S.13", "GD")], series), "2019-Q4", upd["EDP6"], 1)}
+
+def net_assets(R, upd, series):
+    own, owe = (R["OFF22"][("U", "F", side, "CO", "MO")] for side in ("AS", "LI"))
+    net = {p: own[p] - owe[p] for p in own if own[p] is not None and owe.get(p) is not None}
+    return {"public_net": line("OFF22", of_gdp(net, series), "2019-Q4", upd["OFF22"], 1)}
+
+def vacancies(R, upd, series):
     """Private sector throughout. From 2026 the total in LSK14 also counts public workplaces."""
     old, new = R["LSK14"][("A-V", "ALS")], R["LSK12"][("001", "ALS", "1040")]
     return {"vacancies": line("LSK12", {**{p: v for p, v in old.items() if p < "2026"}, **new}, "2010-Q1", upd["LSK12"])}
 
-def official_rate(R, upd):
+def official_rate(R, upd, series):
     d = {p: v for p, v in R["DNRENTD"][("OFONAA", "DK", "E")].items() if v is not None}
     days = sorted(d); i = len(days) - 1
     while i > 0 and d[days[i - 1]] == d[days[-1]]: i -= 1
     return {"dn_deposit": record("DNRENTD", days[i], [d[days[-1]]], upd["DNRENTD"])}     # start = in force since
 
-def mortgages(R, upd):
+def mortgages(R, upd, series):
     get = lambda code: line("DNRNURI", R["DNRNURI"][("AL51EFFR", "1400", "DKK", "ALLE", code, "ALLE")], "2022-04", upd["DNRNURI"])
     return {"mort_fixed": get("S10A"), "mort_5y": get("5A"), "mort_1y": get("M1A")}
 
 def survey(table, **keys):
     """The page's name for each series, and the question and the statistic it holds."""
-    def build(R, upd):
+    def build(R, upd, series):
         return {k: line(table, R[table][(*code, "ALLE")], "2024-10", upd[table]) for k, code in keys.items()}
     return (table,), build
 
+def one(table, key, code, since):
+    """A table that gives the page one series as it is."""
+    return (table,), lambda R, upd, series: {key: line(table, R[table][code], since, upd[table])}
+
+# The tables, the function that turns them into series, and a series without which the job
+# runs even if the tables are unchanged. The debt ratios need GDP, so NKN1 comes first.
 JOBS = [
-    (("NKN1",), accounts),
+    (("NKN1",), accounts, "gdp_year"),
+    one("NKN3", "income_person", ("B6G", "RKV_C"), "2025-Q1"),
+    one("PRIS01", "cpi_dk", ("000000", "300"), "2022-01"),
+    one("FORV1", "confidence_dst", ("F1",), "2022-01"),
+    (("EDP6",), debt),
+    (("OFF22",), net_assets),
     (("LSK14", "LSK12"), vacancies),
-    (("AUS07",), lambda R, u: {"unemployment": line("AUS07", R["AUS07"][("TOT", "9")], "2010-01", u["AUS07"])}),
-    (("LBESK104",), lambda R, u: {"employees": line("LBESK104", R["LBESK104"][("1000",)], "2018-01", u["LBESK104"])}),
+    one("AUS07", "unemployment", ("TOT", "9"), "2010-01"),
+    one("LBESK104", "employees", ("1000",), "2018-01"),
     (("DNRENTD",), official_rate),
     (("DNRNURI",), mortgages),
     survey("DNNFU1", exp_pay=("QINDKOMST2", "P50"), exp_pay_lo=("QINDKOMST2", "P25"), exp_pay_hi=("QINDKOMST2", "P75")),
@@ -140,20 +172,26 @@ JOBS = [
     survey("DNNFU5", exp_house=("QBOLIG5", "P50"), exp_house_lo=("QBOLIG5", "P25"), exp_house_hi=("QBOLIG5", "P75")),
 ]
 
+SAME = {"hicp", "debt_dk", "public_net"}
+EXACT = {"mort_fixed", "mort_5y", "mort_1y", "hicp", "cpi_dk"}      # hardly ever revised
+
 def main():
     every = "--all" in sys.argv
     old = json.load(open(OUT, encoding="utf-8")) if os.path.exists(OUT) else {"tables": {}, "series": {}}
     stamps, series = dict(old["tables"]), dict(old["series"])
+    with open(os.path.join(os.path.dirname(HERE), "data.json"), encoding="utf-8") as f: euro = json.load(f)["series"]
     changed = failed = 0
-    for tables, build in JOBS:
+    for tables, build, *made in JOBS:
         name = " and ".join(tables)
         try:
             info = {t: json.loads(call(f"{bank(t)}tableinfo/{t}?lang=en")) for t in tables}
             upd = {t: info[t]["updated"] for t in tables}
-            if not every and all(stamps.get(t) == upd[t] for t in tables): print(f"  same    {name}"); continue
-            new = build({t: download(t, info[t]) for t in tables}, upd)
+            if not every and all(stamps.get(t) == upd[t] for t in tables) and all(k in series for k in made): print(f"  same    {name}"); continue
+            new = build({t: download(t, info[t]) for t in tables}, upd, series)
             for k, r in new.items():
-                if k != "dn_deposit": agree(r, series.get(k), 0.15 if k.startswith("mort") else None)
+                # The first time, compare with Eurostat's copy where it measures the same thing in the same unit
+                known = series.get(k) or (euro.get(k) if k in SAME else None)
+                if k != "dn_deposit": agree(r, known, 0.15 if k in EXACT else None)
             series.update(new); stamps.update(upd); changed += 1
             print(f"  new     {name}, updated {min(upd.values())[:10]}")
         except ConnectionError as e:
