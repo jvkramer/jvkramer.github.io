@@ -18,9 +18,11 @@ To view the page locally, run `python3 -m http.server` in this folder and open h
 
 ## StatBank
 
-StatBank Denmark appears to refuse connections from cloud servers. If the
-workflow log shows warnings for these tables, run `python3 update.py` on your
-own computer about once a month and commit `data.json`.
+StatBank Denmark often does not answer cloud servers, so the refresh waits up to
+90 seconds per request and gives up after three connections that never open. The
+stored numbers are then kept. If the workflow log shows warnings for these tables
+every day, run `python3 update.py` on your own computer about once a month and
+commit `data.json`.
 
 | Table | Used for |
 |---|---|
