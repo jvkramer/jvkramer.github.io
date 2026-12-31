@@ -43,8 +43,8 @@ needs its heading and small print in one block (`figcaption` or `.cap`), or it b
 
 ## StatBank
 
-StatBank Denmark does not answer cloud servers, so the workflow no longer asks it. Run
-`home/fetch_danish_data.py` on your own computer about once a month and commit
+StatBank Denmark does not answer GitHub's servers, so the workflow does not ask it. Run
+`home/fetch_danish_data.py` in Denmark or on a Danish VPN about once a month and commit
 `statbank.json`; `home/README.md` has the steps. It downloads only what the page uses.
 
 Where both files hold a series, the page shows StatBank's, unless Eurostat already has a

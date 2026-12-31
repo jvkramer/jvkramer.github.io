@@ -4,8 +4,8 @@
     python fetch_danish_data.py          only tables that changed since the last run
     python fetch_danish_data.py --all    every table on the list again
 
-Run it from the repository, on a home or office connection: StatBank does not answer
-GitHub's servers. Needs Python 3.8+ and nothing else. No login or key.
+Run it from the repository, on a connection in Denmark or a Danish VPN: StatBank does
+not answer GitHub's servers, nor a connection in Portugal. Needs Python 3.8+ and nothing else. No login or key.
 Per table it asks once for the description (small) and, if the table changed, once for
 exactly the values listed below: about 20 small requests in all, a second apart.
 Other tables that could be useful are listed in TABLES.md. Do not add one here before

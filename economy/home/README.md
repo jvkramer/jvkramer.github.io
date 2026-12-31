@@ -1,7 +1,12 @@
 # Fetch StatBank data from a home computer
 
-StatBank does not answer GitHub's servers, so its numbers have to be fetched from
-an ordinary connection: a home computer now, a Raspberry Pi later.
+StatBank seems to answer only connections in Denmark, so its numbers have to be fetched
+from there: a computer in Denmark or on a Danish VPN now, a Raspberry Pi later.
+
+Tested on 31 December 2026: no answer to GitHub's machines in three American regions, by
+three different systems, nor to a connection in Portugal. The same PC got through at once
+on a Danish VPN. The whole of dst.dk is closed to GitHub, not only the API, so the script
+is not the cause. Statistics Denmark has not confirmed the limit.
 
     git pull
     python fetch_danish_data.py            only tables that changed since the last run
