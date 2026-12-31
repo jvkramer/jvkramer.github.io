@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
-"""Refresh data.json from Eurostat. Standard library only.
+"""Refresh data.json from Eurostat and the ECB. Standard library only.
 
 Run:  python3 update.py
 A series that fails to download keeps its previous values, so one outage
 never blanks a chart. StatBank figures come from home/fetch_danish_data.py, and
 hand-kept ones live in national.json (see README).
 """
-import datetime as dt, json, os, sys, urllib.parse, urllib.request
+import csv, datetime as dt, email.utils, json, os, sys, urllib.parse, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "data.json")
 API = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/"
+ECB = "https://data-api.ecb.europa.eu/service/data/"
 
 def comp(item, unit): return ("namq_10_gdp", {"unit": unit, "s_adj": "SCA", "na_item": item, "geo": "DK"}, "2022-Q1")
 def hicp(code): return ("prc_hicp_minr", {"unit": "RCH_A", "coicop18": code, "geo": "DK"}, "2022-01")
@@ -63,6 +64,11 @@ SERIES = {
     # Investment by industry, for each industry's share of the total
     **{f"gfcf_{k}": ("nama_10_a64_p5", {"unit": "CP_MNAC", "na_item": "P51G", "asset10": "N11G", "nace_r2": n, "geo": "DK"}, "2015")
        for k, n in (("total", "TOTAL"), ("pharma", "C21"), ("it", "J62_J63"), ("energy", "D"), ("transport", "H"))},
+    # The ECB's own figures: (flow, series key, first month). No first month means the latest value only
+    "ecb_deposit": ("ECB:FM", "B.U2.EUR.4F.KR.DFR.LEV", None),                        # dated by the day it took effect
+    **{f"mort_ea_{k}": ("ECB:MIR", f"M.U2.B.A2C.{m}.R.A.2250.EUR.N", "2026-01")       # new home loans, by years fixed
+       for k, m in (("over10", "P"), ("1to5", "I"), ("to1", "F"))},
+    "exp_infl_ea": ("ECB:CES", "M.Z18.ALL.T.C1120.NUM_VAR.WM", "2026-01"),            # median, next 12 months
 }
 
 # Kept by hand in data.json: a few Danish yield curve points
@@ -86,7 +92,20 @@ def parse(js, dataset):
         raise ValueError(f"{dataset}: no values")
     return record(dataset, periods[0], values, js["updated"])
 
+def fetch_ecb(dataset, key, since):
+    q = urllib.parse.urlencode({"format": "csvdata", "detail": "dataonly", **({"startPeriod": since} if since else {"lastNObservations": 1})})
+    with urllib.request.urlopen(urllib.request.Request(f"{ECB}{dataset[4:]}/{key}?{q}", headers=WHO), timeout=60) as r:
+        updated = email.utils.parsedate_to_datetime(r.headers["Last-Modified"]).date().isoformat()
+        rows = list(csv.DictReader(r.read().decode("utf-8-sig").splitlines()))
+    if not rows or len({x["KEY"] for x in rows}) != 1:
+        raise ValueError(f"{dataset}/{key}: expected one series, got {len({x['KEY'] for x in rows})}")
+    at = [x["TIME_PERIOD"] for x in rows]
+    if since and [int(p[:4]) * 12 + int(p[5:]) for p in at] != list(range(int(at[0][:4]) * 12 + int(at[0][5:]), int(at[0][:4]) * 12 + int(at[0][5:]) + len(at))):
+        raise ValueError(f"{dataset}/{key}: a month is missing")
+    return record(dataset, at[0], [float(x["OBS_VALUE"]) for x in rows], updated)
+
 def fetch(dataset, filters, since):
+    if dataset.startswith("ECB:"): return fetch_ecb(dataset, filters, since)
     q = urllib.parse.urlencode({"format": "JSON", "lang": "EN", **filters, "sinceTimePeriod": since})
     with urllib.request.urlopen(f"{API}{dataset}?{q}", timeout=60) as r:
         return parse(json.load(r), dataset)

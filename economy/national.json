@@ -1,7 +1,4 @@
 {
- "rates": {
-  "ecb_deposit": 2.75
- },
  "curve_dk": {
   "two": 2.87,
   "ten": 3.08,
@@ -26,15 +23,5 @@
    "en": "Wage index, Q4",
    "da": "Lønindeks, 4. kvartal"
   }
- ],
- "mortgage_table": {
-  "period": "2026-10",
-  "ea_over10": 3.5,
-  "ea_1to5": 3.72,
-  "ea_to1": 3.96
- },
- "ea_expected_inflation": {
-  "value": 3.5,
-  "period": "2026-10"
- }
+ ]
 }

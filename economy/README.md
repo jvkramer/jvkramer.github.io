@@ -6,10 +6,10 @@ English. Static files, no build step.
 | File | What it does |
 |---|---|
 | `index.html` | The page: layout, chart code, wording rules |
-| `data.json` | Eurostat series, written by `update.py` |
+| `data.json` | Eurostat and ECB series, written by `update.py` |
 | `statbank.json` | Danish series, written by `home/fetch_danish_data.py` |
 | `national.json` | Figures kept by hand |
-| `update.py` | Downloads fresh Eurostat series (Python 3.9+, no packages) |
+| `update.py` | Downloads fresh Eurostat and ECB series (Python 3.9+, no packages) |
 | `home/` | Script that fetches StatBank data from a home computer, and a note of what else exists there |
 | `nowcast/` | GDP nowcast model and its test. Not used on the page |
 
@@ -61,7 +61,7 @@ series are missing from `data.json`. The workflow log says why a series is missi
 
 ## Kept by hand in `national.json`
 
-- The ECB's rate, Danish bond yields, euro area mortgage rates and expected inflation (ECB)
+- Danish bond yields
 - Flat and house prices per square metre (Finans Danmark, BM010)
 - The release calendar
 
