@@ -17,8 +17,8 @@ is not the cause. Statistics Denmark has not confirmed the limit.
 Add `--all` to fetch every table on the list again. Run it on the morning new figures come out (08:00
 Danish time) if the page should be current the same day: unemployment, inflation and GDP matter most.
 
-**It downloads only what the page uses**: 16 tables, about 2,300 numbers, 32 small
-requests a second apart. When nothing changed it asks 16 short questions and stops.
+**It downloads only what the page uses**: 17 tables, about 2,600 numbers, 34 small
+requests a second apart. When nothing changed it asks 17 short questions and stops.
 Please keep it that way. Other useful tables are described in `TABLES.md`; add one to
 the script only when the page needs it.
 
@@ -32,7 +32,8 @@ the script only when the page needs it.
 | `OFF22` | What the public sector owns and owes: net debt |
 | `LSK14`, `LSK12` | Vacancies, private sector (see below) |
 | `AUS07` | Registered unemployment |
-| `LBESK104` | Employees |
+| `LBESK104` | Employees, and the change from month to month |
+| `LBESK103` | Employees by industry: the two largest gains and losses |
 | `DNRENTD` | Danmarks Nationalbank's deposit rate and the date it took effect |
 | `DNRNURI` | Mortgage rates by type of loan |
 | `DNNFU1` | Households' expected change in own income |

@@ -7,7 +7,7 @@
 Run it from the repository, on a connection in Denmark or a Danish VPN: StatBank does
 not answer GitHub's servers, nor a connection in Portugal. Needs Python 3.8+ and nothing else. No login or key.
 Per table it asks once for the description (small) and, if the table changed, once for
-exactly the values listed below: about 32 small requests in all, a second apart.
+exactly the values listed below: about 34 small requests in all, a second apart.
 Other tables that could be useful are listed in TABLES.md. Do not add one here before
 the page uses it.
 """
@@ -23,15 +23,19 @@ NB_BANK = "s9/"                 # Danmarks Nationalbank's own StatBank lives und
 PAUSE = 1.0
 
 NA = {"gdp": "B1GQK", "cons": "P31S1MD", "gov": "P3S13D", "inv": "P51GD", "exp": "P6D", "imp": "P7K"}
+# Industries in the 20-grouping of DB25. TUV is three small ones together
+SECTORS = [*"ABCDEFGHIJKLMNOPQRS", "TUV"]
 KIND = {"ip": "P51GD_N117", "build": "P51GD_N112", "mach": "P51GD_N11N", "homes": "P51GD_N111"}
 
 # table: (first period, values wanted per variable). Every variable is spelled out, so
-# nothing is summed or narrowed behind our back. The time variable is always "Tid".
+# nothing is summed or narrowed behind our back. The time variable is always "Tid", and "*"
+# stands for the only other one, whatever it is called.
 TABLES = {
     "NKN1": ("2014K1", {"TRANSAKT": [*NA.values(), *KIND.values()], "PRISENHED": ["V_M", "LKV_M"], "SÆSON": ["Y"]}),
     "LSK14": ("2010K1", {"BRANCHEDB2520": ["A-V"], "ENHED": ["ALS"]}),
     "LSK12": ("2026K1", {"REGION": ["001"], "ENHED": ["ALS"], "SEKTOR": ["1040"]}),
     "AUS07": ("2010M01", {"YD": ["TOT"], "SAESONFAK": ["9"]}),
+    "LBESK103": (f"{dt.date.today() - dt.timedelta(days=490):%YM%m}", {"*": SECTORS}),      # enough for a change on the year
     "LBESK104": ("2018M01", {"SEKTOR": ["1000"]}),
     "NKN3": ("2025K1", {"TRANSAKT": ["B6G"], "PRISENHED": ["RKV_C"]}),      # disposable income per person, after inflation
     "FORV1": ("2022M01", {"INDIKATOR": ["F1"]}),
@@ -75,6 +79,7 @@ def download(table, info):
     """Rows as {(codes in the order of TABLES): {period: value}}."""
     since, want = TABLES[table]
     have = {v["id"]: {x["id"] for x in v["values"]} for v in info["variables"] if not v.get("time")}
+    if list(want) == ["*"] and len(have) == 1: want = {next(iter(have)): want["*"]}
     if set(have) != set(want): raise ValueError(f"variables are now {sorted(have)}, expected {sorted(want)}")
     gone = [f"{k}={c}" for k, codes in want.items() for c in codes if c not in have[k]]
     if gone: raise ValueError("no longer in the table: " + ", ".join(gone))
@@ -127,6 +132,14 @@ def net_assets(R, upd, series):
     net = {p: own[p] - owe[p] for p in own if own[p] is not None and owe.get(p) is not None}
     return {"public_net": line("OFF22", of_gdp(net, series), "2019-Q4", upd["OFF22"], 1)}
 
+def sectors(R, upd, series):
+    """Employees by industry. Together they are everybody, so they have to add up to the total."""
+    d = {c: R["LBESK103"][(c,)] for c in SECTORS}
+    start, end = min(d["A"]), max(d["A"])
+    total, everyone = series["employees"]["values"][-1], sum(v[end] for v in d.values())
+    if abs(everyone / total - 1) > 0.01: raise ValueError(f"the industries add up to {everyone:.0f}, all employees are {total:.0f}")
+    return {f"emp_{c}": line("LBESK103", v, start, upd["LBESK103"]) for c, v in d.items()}
+
 def vacancies(R, upd, series):
     """Private sector throughout. From 2026 the total in LSK14 also counts public workplaces."""
     old, new = R["LSK14"][("A-V", "ALS")], R["LSK12"][("001", "ALS", "1040")]
@@ -164,6 +177,7 @@ JOBS = [
     (("LSK14", "LSK12"), vacancies),
     one("AUS07", "unemployment", ("TOT", "9"), "2010-01"),
     one("LBESK104", "employees", ("1000",), "2018-01"),
+    (("LBESK103",), sectors),
     (("DNRENTD",), official_rate),
     (("DNRNURI",), mortgages),
     survey("DNNFU1", exp_pay=("QINDKOMST2", "P50"), exp_pay_lo=("QINDKOMST2", "P25"), exp_pay_hi=("QINDKOMST2", "P75")),
@@ -189,9 +203,9 @@ def main():
             if not every and all(stamps.get(t) == upd[t] for t in tables) and all(k in series for k in made): print(f"  same    {name}"); continue
             new = build({t: download(t, info[t]) for t in tables}, upd, series)
             for k, r in new.items():
-                # The first time, compare with Eurostat's copy where it measures the same thing in the same unit
+                # Employees by industry are checked against the total instead. The first time, compare with Eurostat's copy where it measures the same thing in the same unit
                 known = series.get(k) or (euro.get(k) if k in SAME else None)
-                if k != "dn_deposit": agree(r, known, 0.15 if k in EXACT else None)
+                if k != "dn_deposit" and not k.startswith("emp_"): agree(r, known, 0.15 if k in EXACT else None)
             series.update(new); stamps.update(upd); changed += 1
             print(f"  new     {name}, updated {min(upd.values())[:10]}")
         except ConnectionError as e:
