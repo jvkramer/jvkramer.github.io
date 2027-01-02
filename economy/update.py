@@ -108,7 +108,7 @@ COMMISSION = "https://economy-finance.ec.europa.eu/economic-surveillance-eu-memb
 
 # Kept by hand in data.json: a few Danish yield curve points
 BY_HAND = ("slope_dk",)
-WHO = {"User-Agent": "The Rye Bread Economy (https://jvkramer.github.io/economy/)"}
+WHO = {"User-Agent": "Makrometer (https://jvkramer.github.io/economy/)"}
 
 def record(dataset, start, values, updated):
     while values and values[-1] is None:

@@ -1,4 +1,4 @@
-# Rugbrødsøkonomien (The Rye Bread Economy)
+# Makrometer
 
 One page of charts on the Danish economy, next to the euro area, in Danish (default) and
 English. Static files, no build step.
@@ -155,7 +155,7 @@ disagree at first glance. Keep it that way when adding charts:
 The numbers, calculations and charts are free to copy, share and adapt, also commercially,
 with credit: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). This covers the page
 and the files `data.json`, `statbank.json` and `national.json`. Credit the original source and
-Rugbrødsøkonomien (The Rye Bread Economy), https://jvkramer.github.io/economy/.
+Makrometer, https://jvkramer.github.io/economy/.
 The code has no licence.
 
 The original figures follow their publishers' terms. All of them ask for credit:
